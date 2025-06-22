@@ -33,7 +33,9 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.3 }}
       ref={textRef} className='min-w-[200px] relative  max-w-80 md:max-w-2xl md:min-w-[350px] w-full rounded-3xl px-1 md:px-2  flex'>
+
       {/* User and time detail */}
+
       <div className='p-2 absolute top-0 left-0 -translate-x-8/10'>
         {
           !userMessage && message_location === "top" && (
@@ -46,11 +48,9 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
               }
             </>
           )
-
         }
       </div>
       <div className='flex flex-col w-full mt-2'>
-
         <div className='max-w-full'>
           <div className={` ${userMessage ? "gap-2" : "justify-between"}  flex  w-full px-2 `}>
             <p className='text-sm dark:text-white'>{userMessage ? "You ," : message.sender?.username}</p>
@@ -62,19 +62,20 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
           {/* rendering content */}
           <div className={`flex relative my-1 mx-2 flex-col p-1 w-full rounded-xl ${userMessage ? "bg-gray-200 dark:bg-neutral-800" : "bg-gray-100 dark:bg-neutral-700"}`}>
             <div
-              className={`absolute 
-                        ${userMessage ?
+              className={
+                `absolute 
+                ${
+                  userMessage ?
                   "right-0 rotate-45 translate-x-1/2 text-gray-200 dark:text-neutral-800"
-                  : "left-0 -translate-x-1/2 -rotate-45 text-gray-100 dark:text-neutral-700"
+                  :"left-0 -translate-x-1/2 -rotate-45 text-gray-100 dark:text-neutral-700"
                 } 
-                        ${message_location === "top" ? " top-0 -translate-y-1/2" : "hidden"
+                ${
+                message_location === "top" ? " top-0 -translate-y-1/2" : "hidden"
                 } 
-                        `
+                `
               }>
               <SolidTriangle />
             </div>
-
-
             {
               message.content && (
                 <div className='p-2 px-4 dark:text-white'>
@@ -84,7 +85,9 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
                 </div>
               )
             }
-            {/* rendering content */}
+
+            {/* rendering Attachments */}
+            
             {
               attachments.length > 0 && (
                 <div className='p-4  dark:text-white'>

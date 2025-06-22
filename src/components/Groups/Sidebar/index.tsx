@@ -188,7 +188,7 @@ const Sidebar = ({
             <div className="mx-2 mt-2">
               <CommandInput
                 placeholder="Search "
-                className="font-semibold placeholder:text-gray-500"
+                className="font-semibold dark:text-gray-800 placeholder:text-gray-500"
               />
             </div>
           )}
@@ -417,7 +417,7 @@ const CreateAndJoinGroupComponent = ({ userId }: { userId: string }) => {
                 value={groupname}
                 onChange={(e) => setGroupname(e.target.value)}
                 placeholder="Enter group name"
-                className="w-full pl-8 p-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-neutral-900 text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-accent"
+                className="w-full pl-8 p-2 border border-gray-300  dark:border-gray-700 rounded-lg bg-white dark:bg-neutral-900 text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
 

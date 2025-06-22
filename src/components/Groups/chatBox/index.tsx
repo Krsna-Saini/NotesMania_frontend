@@ -26,8 +26,8 @@ const ChatBox = ({
     data: chatData,
     refetch: refetchMessages,
     isLoading,
-  } = useGetMessagesByIdQuery({ groupId },{
-    skip:!groupId
+  } = useGetMessagesByIdQuery({ groupId }, {
+    skip: !groupId
   });
 
   const [messages, setMessages] = useState<MessageType[]>([]);
@@ -89,78 +89,93 @@ const ChatBox = ({
       <MessageSubscription groupId={groupId} onNewMessage={handleNewMessage} />
 
       <div className="relative flex overflow-y-auto min-h-[75%] overflow-x-hidden flex-col">
-        {isLoading ? (
-          <div className="flex flex-col gap-4 px-4 py-6">
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className={`flex ${i % 2 === 0 ? "justify-start" : "justify-end"}`}
-              >
-                <Skeleton className="h-10 w-3/4 max-w-[250px] rounded-xl" />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <>
-            {messages.map((msgWrapper, index) => {
-              const previous_msg = messages[index - 1]?.message;
-              const next_msg = messages[index + 1]?.message;
-              const msg = msgWrapper.message;
 
-              let message_Location: "top" | "middle" | "bottom" = "top";
-
-              if (
-                previous_msg &&
-                next_msg &&
-                previous_msg?.sender?.id === msg.sender?.id &&
-                next_msg?.sender?.id === msg.sender?.id
-              ) {
-                message_Location = "middle";
-              } else if (
-                previous_msg &&
-                previous_msg?.sender?.id === msg.sender?.id &&
-                (!next_msg || (next_msg && next_msg?.sender?.id !== msg.sender?.id))
-              ) {
-                message_Location = "bottom";
-              }
-
-              if (msg?.type === "critical") {
-                return (
+        {
+          isLoading ?
+            (
+              // Skelton loading
+              <div className="flex flex-col gap-4 px-4 py-6">
+                {[...Array(3)].map((_, i) => (
                   <div
-                    key={index}
-                    className="w-full py-1 my-2 text-sm text-center font-semibold text-pink-600 bg-rose-50"
+                    key={i}
+                    className={`flex ${i % 2 === 0 ? "justify-start" : "justify-end"}`}
                   >
-                    <span className="mr-1 underline underline-offset-[2.5px] cursor-pointer text-rose-600">
-                      @{msg.sender?.username}:
-                    </span>
-                    {msg.content}
+                    <div className="flex flex-col items-start ">
+                      <div className="flex gap-1 items-center justify-center mb-1">
+                        <Skeleton className="size-10 rounded-full" />
+                        <div className="space-y-1">
+                          <Skeleton className="h-4 w-[150px] rounded-xl" />
+                          <Skeleton className="h-4 w-[200px] rounded-xl" />
+                        </div>
+                      </div>
+                      <Skeleton className="h-30 ml-10 w-[350px] rounded-xl" />
+                    </div>
                   </div>
-                );
-              }
+                ))}
+              </div>
+            )
+            :
+            (
+              <>
+                {messages.map((msgWrapper, index) => {
+                  const previous_msg = messages[index - 1]?.message;
+                  const next_msg = messages[index + 1]?.message;
+                  const msg = msgWrapper.message;
 
-              return (
-                <div
-                  key={index}
-                  className={`flex w-full px-4
+                  let message_Location: "top" | "middle" | "bottom" = "top";
+
+                  if (
+                    previous_msg &&
+                    next_msg &&
+                    previous_msg?.sender?.id === msg.sender?.id &&
+                    next_msg?.sender?.id === msg.sender?.id
+                  ) {
+                    message_Location = "middle";
+                  } else if (
+                    previous_msg &&
+                    previous_msg?.sender?.id === msg.sender?.id &&
+                    (!next_msg || (next_msg && next_msg?.sender?.id !== msg.sender?.id))
+                  ) {
+                    message_Location = "bottom";
+                  }
+
+                  if (msg?.type === "critical") {
+                    return (
+                      <div
+                        key={index}
+                        className="w-full py-1 my-2 text-sm text-center font-semibold text-pink-600 bg-rose-50"
+                      >
+                        <span className="mr-1 underline underline-offset-[2.5px] cursor-pointer text-rose-600">
+                          @{msg.sender?.username}:
+                        </span>
+                        {msg.content}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={index}
+                      className={`flex w-full px-4
                     ${msg?.sender?.id === userId ? "justify-end" : "justify-start ml-6 md:ml-10"}
                     ${msg?.sender?.id === userId && "mt-2"}
                   `}
-                >
-                  <div className="w-fit">
-                    <MessageComp
-                      message={msg}
-                      userMessage={msg.sender?.id === userId}
-                      message_location={message_Location}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </>
-        )}
-         <div className="min-h-10 w-full" ref={bottomDivRef}></div>
+                    >
+                      <div className="w-fit">
+                        <MessageComp
+                          message={msg}
+                          userMessage={msg.sender?.id === userId}
+                          message_location={message_Location}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
+            )}
+        <div className="min-h-10 w-full" ref={bottomDivRef}></div>
       </div>
-     
+
       <div
         className={`${!newMessage && "hidden"
           } absolute bottom-24 md:bottom-28 right-6 flex items-center gap-2 bg-accent rounded-full p-2 px-4`}

@@ -70,7 +70,7 @@ export const SideBarMenuitems = [
     },
     {
         title: "Settings",
-        url: "/setting",
+        url: "/profile",
         icon: Settings,
     },
 ]
