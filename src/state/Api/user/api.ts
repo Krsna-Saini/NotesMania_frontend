@@ -4,18 +4,28 @@ interface searchUser {
   data: {
     searchUser: UserType[]
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
 }
-const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
+interface UpdateProfile {
+  data: {
+    UpdateProfile: UserType
+  }
+  errors?: [
+    {
+      message: string
+    }
+  ]
+}
+const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlUserApi = createApi({
   reducerPath: 'graphqlUserApi',
   tagTypes: ['Group', 'Attachments'], // Add this line
   baseQuery: fetchBaseQuery({
-     baseUrl: `${Backend_url}/graphql`,
+    baseUrl: `${Backend_url}/graphql`,
     prepareHeaders: (headers) => {
       headers.set('Content-Type', 'application/json');
       return headers;
@@ -95,76 +105,103 @@ export const graphqlUserApi = createApi({
         }
       })
     }),
-  // Update typing 
-  UpdateTyping: builder.mutation({
-    query: ({ userId, groupId }) => ({
-      url: '',
-      method: "POST",
-      body: JSON.stringify({
-        query: `
+    UpdateUser: builder.mutation<UpdateProfile,{ username: string; description: string; AttchmentUrl: string; userId: string } >({
+      query: ({ username, description,AttchmentUrl, userId }) => ({
+        url: "",
+        method: "POST",
+        body: {
+          query: `
+                mutation UpdateProfile($input: UpdateProfileInput) {
+                  UpdateProfile(input: $input) {
+                    id
+                    username
+                    profileImageUrl
+                   description
+                  }
+                }
+              `,
+          variables: {
+            input: {
+              userId,
+              username,
+              AttchmentUrl,
+              description,
+            }
+          }
+        }
+      })
+    }),
+    // Update typing 
+    UpdateTyping: builder.mutation({
+      query: ({ userId, groupId }) => ({
+        url: '',
+        method: "POST",
+        body: JSON.stringify({
+          query: `
             mutation userTyping ($userId: ID! , $groupId:ID!){
               userTyping(userId:$userId,groupId:$groupId)
             }
           `,
-        variables: { userId, groupId }
+          variables: { userId, groupId }
+        })
       })
-    })
-  }),
-  // Update typing stoped
-  UpdateStopTyping: builder.mutation({
-    query: ({ userId, groupId }) => ({
-      url: '',
-      method: "POST",
-      body: JSON.stringify({
-        query: `
+    }),
+    // Update typing stoped
+    UpdateStopTyping: builder.mutation({
+      query: ({ userId, groupId }) => ({
+        url: '',
+        method: "POST",
+        body: JSON.stringify({
+          query: `
             mutation userStoppedTyping($userId: ID! , $groupId:ID!){
               userStoppedTyping(userId:$userId,groupId:$groupId)
             }
           `,
-        variables: { userId, groupId }
+          variables: { userId, groupId }
+        })
       })
-    })
-  }),
-  // Online User 
-  OnlineUser: builder.mutation({
-    query: ({ userId }) => ({
-      url: '',
-      method: "POST",
-      body: JSON.stringify({
-        query: `
+    }),
+    // Online User 
+    OnlineUser: builder.mutation({
+      query: ({ userId }) => ({
+        url: '',
+        method: "POST",
+        body: JSON.stringify({
+          query: `
             mutation userOnline($userId: ID!){
               userOnline(userId:$userId){
                 id
               }
             }
           `,
-        variables: { userId }
+          variables: { userId }
+        })
       })
-    })
-  }),
-  // offline user
-  OfflineUser: builder.mutation({
-    query: ({ userId }) => ({
-      url: '',
-      method: "POST",
-      body: JSON.stringify({
-        query: `
+    }),
+    // offline user
+    OfflineUser: builder.mutation({
+      query: ({ userId }) => ({
+        url: '',
+        method: "POST",
+        body: JSON.stringify({
+          query: `
             mutation userOffline($userId: ID!){
               userOffline(userId:$userId){
                 id
               }
             }
           `,
-        variables: { userId }
+          variables: { userId }
+        })
       })
-    })
+    }),
   }),
-}),
 });
 
 export const {
   useSignupMutation,
   useLoginMutation,
+  useUpdateUserMutation,
   useUpdateTypingMutation,
   useUpdateStopTypingMutation,
   useSearchUserMutation,
