@@ -173,7 +173,7 @@ export function UpdateProfileDialog() {
           </div>
 
           <DialogFooter>
-            <Button type="submit" className="w-full mt-2">
+            <Button type="submit" disabled={updating} className="w-full mt-2">
               <Loader size={20} className={`${updating ? "animate-spin":"hidden"}`} />
               <span className='text-sm '>
                 {

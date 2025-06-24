@@ -91,7 +91,7 @@ export const graphqlGroupApi = createApi({
         body: {
           query: `
             query {
-              getGroup(groupId:"${groupId}")  {id name description leader { id username email } members { member { id username email } joinedAt status } links{ link id} inviteRequests {user {username email id profilePicture} status invitedAt} createdAt }
+              getGroup(groupId:"${groupId}")  {id name description leader { id username email profileImageUrl description} members { member { id username email profileImageUrl description} joinedAt status } links{ link id} inviteRequests {user {username email id profilePicture} status invitedAt} createdAt }
             }
           `,
         },

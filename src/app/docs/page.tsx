@@ -12,7 +12,7 @@ const Page = () => {
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
   const { data: Response, isLoading, refetch } = useGetAttachmentByUserQuery(userData.id)
   const data = Response?.data?.getAttachments || []
-
+  
   const groupedAttachments: Record<string, Attachment[]> = {}
   data?.forEach((item) => {
     if (!groupedAttachments[item.fileType]) {

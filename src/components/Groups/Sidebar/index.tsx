@@ -32,7 +32,6 @@ import {
   ChevronRight,
   MoreVertical,
   Search,
-  User2,
 } from "lucide-react";
 
 import { SideBarMenuitems } from "@/lib/utils";
@@ -45,6 +44,7 @@ import {
   useSearchGroupsMutation,
 } from "@/state/Api/group/api";
 import { toast } from "sonner";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 
 type typeMember = {
   member: UserType;
@@ -73,7 +73,15 @@ const Sidebar = ({
   /* If parent hasn’t delivered data yet, show skeletons */
   const groupsLoading = !GroupData;
   const membersLoading = !groupMembers;
-
+  console.log(groupMembers)
+  const membersData = groupMembers.map((member) => {
+    return {
+      id: member.member.id,
+      name: member.member.username,
+      designation: member.member.email,
+      image: member.member.profileImageUrl || "/meeting4.jpg",
+    }
+  })
   return (
     <div className="relative flex">
       {/* ============== MENU SIDEBAR ============== */}
@@ -122,10 +130,10 @@ const Sidebar = ({
         {/* ------- USER PROFILE ------- */}
         <div className="relative w-full">
           <div className="w-full flex flex-col items-center gap-2 p-2 ">
-            <Image
+            <img
               width={500}
               height={500}
-              src={"/meeting4.jpg"}
+              src={userData.profileImageUrl?userData.profileImageUrl:"/meeting4.jpg"}
               className={`${isOpen ? "w-[150px] h-[150px]" : "w-[60px] h-[60px]"
                 } transition-all duration-500 object-cover rounded-full`}
               alt="Profile Image"
@@ -141,48 +149,26 @@ const Sidebar = ({
             </p>
           </div>
         </div>
-
+        {/* --- Horizontal member avatars row --- */}
+        {isOpen &&
+          (membersLoading ? (
+            /* Skeleton row for members */
+            <div className="flex gap-3">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton
+                  key={i}
+                  className="w-[40px] h-[40px] rounded-full shrink-0"
+                />
+              ))}
+            </div>
+          ) : groupMembers?.length ? (
+            <div className="flex flex-row relative z-50 items-center justify-center w-full">
+              <AnimatedTooltip items={membersData} />
+            </div>
+          )
+            : null)}
         {/* ------- GROUPS & MEMBERS ------- */}
         <Command className="h-full">
-          {/* --- Horizontal member avatars row --- */}
-          <div className="w-[300px] overflow-x-auto h-fit flex gap-3 p-2">
-            {isOpen &&
-              (membersLoading ? (
-                /* Skeleton row for members */
-                <div className="flex gap-3">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton
-                      key={i}
-                      className="w-[40px] h-[40px] rounded-full shrink-0"
-                    />
-                  ))}
-                </div>
-              ) : groupMembers?.length ? (
-                groupMembers.map((member, index) => (
-                  <div key={index} className="h-fit w-fit">
-                    <div className="w-[50px] flex-col items-center">
-                      {member.member.profileImageUrl ? (
-                        <Image
-                          width={100}
-                          height={100}
-                          src={member.member.profileImageUrl}
-                          className="w-[40px] h-[40px] object-cover rounded-full"
-                          alt={member.member.username}
-                        />
-                      ) : (
-                        <User2 className="w-[40px] h-[40px] rounded-full" />
-                      )}
-                      <div className="w-full flex justify-center">
-                        <span className="font-medium text-[0.6rem] line-clamp-1 w-[40px]">
-                          {member.member.username}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : null)}
-          </div>
-
           {/* Search input only when sidebar open */}
           {isOpen && (
             <div className="mx-2 mt-2">

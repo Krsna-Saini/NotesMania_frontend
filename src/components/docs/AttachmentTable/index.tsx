@@ -28,11 +28,10 @@ import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import * as XLSX from "xlsx";
 import { Attachment, getIconFromFileType } from "@/lib/utils";
-import { Avatar } from "@radix-ui/react-avatar";
-import { AvatarImage } from "@/components/ui/avatar";
 import { handleDownload } from "@/lib/utils";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import AddAttachmentDropdown from "../CreateAttachment";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 
 export default function AttachmentTable({ all, refetch }: { all: Attachment[], refetch: () => void }) {
   const [filter, setFilter] = React.useState("");
@@ -120,35 +119,37 @@ export default function AttachmentTable({ all, refetch }: { all: Attachment[], r
       header: "Shared With",
       cell: ({ row }) => {
         const group = row.original.Att_group;
+        const sampleMembers = group?.sampleMembers.map((m) => {
+          return {
+            id: m._id,
+            name: m.username,
+            designation: group.name,
+            image: m.profileImageUrl || "/meeting4.jpg",
+          }
+        }) || [];
         return group ? (
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" className="px-2 py-1 text-sm hover:bg-accent">
+              <Button variant="ghost" className="px-2 py-1 text-sm hover:bg-accent min-w-40">
 
                 {
                   group.sampleMembers.length > 0 ?
                     (
                       <div className="flex items-center">
-                        <div className="flex items-center  -space-x-3">
-                          {group.sampleMembers.map((item, index) => {
-                            return (
-                              <div key={index}>
-                                <Avatar>
-                                  <AvatarImage className="size-8 border border-accent-foreground rounded-full" src={"/meeting4.jpg"}></AvatarImage>
-                                </Avatar>
-                              </div>
-                            )
-                          })}
+                        <div className="flex items-center -space-x-4">
+                          <div className="flex flex-row items-center justify-center scale-[0.6] w-full">
+                            <AnimatedTooltip items={sampleMembers} />
+                          </div>
                           <Badge className="rounded-full p-0.5 size-8 bg-white dark:bg-black font-semibold text-blue-400 border border-teal-400">
-                            {group.totalMembers>3?group.totalMembers<23?`+${group.totalMembers-3}`:"20+":""}
+                            {group.totalMembers > 3 ? group.totalMembers < 23 ? `+${group.totalMembers - 3}` : "20+" : ""}
                           </Badge>
                         </div>
                       </div>
                     )
                     : (
-                      <Badge className="bg-rose-200 text-rose-600 p-2 rounded-full text-sm">
+                      <div className="bg-rose-200 text-rose-600 w-fit mx-auto p-2 rounded-full text-sm">
                         Personal
-                      </Badge>
+                      </div>
                     )
                 }
               </Button>
@@ -156,20 +157,20 @@ export default function AttachmentTable({ all, refetch }: { all: Attachment[], r
             <PopoverContent className="w-84 shadow-md border bg-popover text-popover-foreground">
               <p className="font-semibold mb-2 text-sm">{group.name}</p>
               <div className="space-y-1">
-                {group.sampleMembers.length>0?group.sampleMembers.map((m) => (
+                {group.sampleMembers.length > 0 ? group.sampleMembers.map((m) => (
                   <div key={m._id} className="flex bg-accent rounded-2xl p-2 items-center gap-2 text-sm">
                     <img src={m.profileImageUrl || "/meeting4.jpg"} alt={m.username} className="size-8 rounded-full" />
                     <span>{m.username}</span>
                   </div>
-                )):
-                (
-                  <div>
-                    <span className="italic text-muted-foreground">
-                      This is your Personal Attachment
-                    </span>
-                  </div>
-                )
-              }
+                )) :
+                  (
+                    <div>
+                      <span className="italic text-muted-foreground">
+                        This is your Personal Attachment
+                      </span>
+                    </div>
+                  )
+                }
               </div>
             </PopoverContent>
           </Popover>
