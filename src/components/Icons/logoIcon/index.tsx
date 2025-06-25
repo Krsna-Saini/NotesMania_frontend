@@ -4,7 +4,7 @@ const LogoIcon = () => {
     return (
           
             <svg
-                className="w-[40px] scale-50 h-[40px] "
+                className="w-[40px] scale-[0.7] h-[40px] "
                 viewBox="0 0 512 512"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="#e074c1"
