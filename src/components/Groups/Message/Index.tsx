@@ -51,7 +51,7 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
         }
       </div>
       <div className='flex flex-col  md:w-full mt-2'>
-        <div className='max-w-fit'>
+        <div>
           <div className={` ${userMessage ? "gap-2" : "justify-between"}  flex  w-full px-2 `}>
             <p className='text-sm dark:text-white'>{userMessage ? "You ," : message.sender?.username}</p>
             <p className='text-sm'>

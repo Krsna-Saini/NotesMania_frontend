@@ -8,7 +8,15 @@ const FilePreview = ({ file }: { file: File }) => {
         <div className="flex items-center border rounded-lg">
             {/* Image Preview */}
             {fileType.startsWith("image/") && (
-                <Image width={300} height={300} src={fileUrl} alt="Preview" className="w-20 h-20 object-cover rounded-lg border shadow-md" />
+                <div className="flex items-center gap-3 p-2">
+                    <Image width={300} height={300} src={fileUrl} alt="Preview" className="w-10 h-10 object-cover rounded-lg border shadow-md" />
+                    <div>
+                        <p className="text-sm text-gray-700 dark:text-gray-300">{file.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {Math.round(file.size / 1024)} KB
+                        </p>
+                    </div>
+                </div>
             )}
 
             {/* Audio Preview */}
@@ -31,8 +39,16 @@ const FilePreview = ({ file }: { file: File }) => {
             {!fileType.startsWith("image/") &&
                 !fileType.startsWith("audio/") &&
                 !fileType.startsWith("video/") && (
-                <iframe src={fileUrl} className="w-20 h-20  border rounded-lg shadow-md"></iframe>
-            )}
+                    <div className="flex items-center gap-3 p-2">
+                        <iframe src={fileUrl} className="w-10 h-10  border rounded-lg shadow-md"></iframe>
+                        <div>
+                            <p className="text-sm text-gray-700 dark:text-gray-300">{file.name}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                {Math.round(file.size / 1024)} KB
+                            </p>
+                        </div>
+                    </div>
+                )}
         </div>
     );
 };
