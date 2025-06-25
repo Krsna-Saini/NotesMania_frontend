@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChevronDown, Download, ArrowUpDown } from "lucide-react";
+import { ChevronDown,ArrowUpDown, LucideDownload } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
@@ -196,9 +196,9 @@ export default function AttachmentTable({ all, refetch }: { all: Attachment[], r
         return (
           <button
             onClick={() => handleDownload({ fileUrl: attachment.fileUrl, fileName: attachment.fileName, fileType: attachment.fileType })}
-            className="flex items-center rounded-full bg-teal-200 cursor-pointer text-teal-800 text-sm p-2 hover:scale-105 border-2 border-teal-500 "
+            className="flex items-center rounded-2xl cursor-pointer text-accent-foreground text-sm p-2 hover:scale-105 bg-black border-2 border-accent-foreground"
           >
-            <Download className="w-4 h-4 mr-1" /> Download
+            <LucideDownload className="w-4 h-4 mr-1" /> Download
           </button>
         )
       },
@@ -258,9 +258,7 @@ export default function AttachmentTable({ all, refetch }: { all: Attachment[], r
                 })}
             </DropdownMenuContent>
           </DropdownMenu>
-
           <AddAttachmentDropdown refetch={refetch} />
-
           <Button onClick={exportToExcel} variant="outline">
             Export to Excel
           </Button>

@@ -5,7 +5,7 @@ const FilterLinks = ({ content }: {
 }) => {
     const urlRegex = /https?:\/\/[^\s]+/g;
     return (
-        <div>
+        <div className=' flex w-64 md:w-full flex-wrap'>
             {
                 content.split(" ").map((item, index) => {
                     if (urlRegex.test(item)) {
@@ -23,7 +23,7 @@ const FilterLinks = ({ content }: {
                     }
                     else {
                         return (
-                            <span key={index}>{" " + item + " "}</span>
+                           <span key={index}>{item}&nbsp;</span>
                         )
                     }
                 })

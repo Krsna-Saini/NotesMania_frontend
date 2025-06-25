@@ -341,12 +341,12 @@ const MembersComponent = ({
                   <ContextMenuTrigger>
                     <div className="p-2 flex items-center gap-3 rounded-lg w-full bg-white dark:bg-black">
                       <div className="w-fit">
-                        <Image
-                          src={"/meeting4.jpg"} // Placeholder image
+                        <img
+                          src={member.member.profileImageUrl?member.member.profileImageUrl:"/meeting4.jpg"} // Placeholder image
                           height={40}
                           width={40}
                           alt="ProfileImage"
-                          className="w-10 h-10 rounded-full shadow shadow-accent-foreground"
+                          className="w-10 min-w-10 h-10 rounded-full object-cover shadow shadow-accent-foreground"
                         />
                       </div>
 
