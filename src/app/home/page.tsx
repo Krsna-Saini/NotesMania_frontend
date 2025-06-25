@@ -1,13 +1,13 @@
 'use client'
-import Button from '@/components/Multipurpose/Button/Index'
 import HomeCard from '@/components/Home/HomeCard/Index'
 import Bulb from '@/components/Icons/Bulb/Index'
 import { motion } from 'framer-motion'
-import { ArrowRight, Brain, PartyPopper } from 'lucide-react'
+import {  Brain } from 'lucide-react'
 import Image from 'next/image'
 import React, { useEffect } from 'react'
 import { homeCardData } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
+import { SparklesCore } from '@/components/ui/sparkel'
 const ws_url = process.env.NEXT_PUBLIC_WS_URL
 const Home = () => {
     const router = useRouter()
@@ -20,65 +20,75 @@ const Home = () => {
     return (
         <div>
             {/* welcome Component */}
-            <div className='flex relative w-full overflow-hidden'>
-                <div className='mb-30'>
-                    {/* INTRO */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className='md:ml-14 ml-3 mt-24 xl:mt-34 md:w-[80%] w-[100%]'
-                    >
+            <div className=' relative w-full overflow-hidden'>
+                <div className="h-[20rem] md:h-[40rem] hidden md:flex w-full bg-white dark:bg-black flex-col items-center justify-center overflow-hidden rounded-md">
+                            <h1 className="md:text-7xl text-3xl lg:text-9xl scale-105 font-bold text-center text-black dark:text-white relative z-20">
+                                NotesMania
+                            </h1>
+                            <div className="w-[70rem] h-40 relative invert dark:invert-0">
+                                {/* Gradients */}
+                                <div className="absolute inset-x-20 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-[2px] w-3/4 blur-sm" />
+                                <div className="absolute inset-x-20 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px w-3/4" />
+                                <div className="absolute inset-x-60 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-sky-500 to-transparent h-[5px] w-1/4 blur-sm" />
+                                <div className="absolute inset-x-60 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-sky-500 to-transparent h-px w-1/4" />
+
+                                {/* Core component */}
+                                <SparklesCore
+                                    background="transparent"
+                                    minSize={0.4}
+                                    maxSize={1}
+                                    particleDensity={1200}
+                                    className="w-full h-full"
+                                    particleColor="#FFFFFF"
+                                />
+
+                                {/* Radial Gradient to prevent sharp edges */}
+                                <div className="absolute inset-0 w-full h-full bg-black [mask-image:radial-gradient(350px_200px_at_top,transparent_20%,white)]"></div>
+                            </div>
+                        </div>
+                <div className='flex relative w-full overflow-hidden'>
+                    <div className=' mb-30'>
+                        {/* INTRO */}
                         <motion.div
-                            initial={{ opacity: 0, x: -40 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className='font-sm text-[#ea45bb] xl:text-xl w-fit px-2 py-1 dark:bg-transparent bg-[#fedff5] flex items-center text-pretty '
-                        >
-                            <PartyPopper className='mr-2 size-3' />
-                            <span>Our Application is now Powered by AI</span>
-                            <ArrowRight className='size-4' />
-                        </motion.div>
-                        <motion.div
-                            initial={{ opacity: 0, y: 40 }}
+                            initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8 }}
-                            className='mt-8 xl:mt-12 '
+                            className='md:ml-14 ml-3 mt-24 xl:mt-34 md:w-[80%] w-[100%]'
                         >
-                            <strong className='font-semibold xl:text-5xl md:text-4xl text-xl xl:leading-16 leading-8  md:leading-12 '>
-                                <div className='pr-3'> Share, Learn, Collaborate, Succeed – Your Ultimate Hub for</div>
-                                <span className='text-[#9237e1] dark:bg-transparent w-fit  px-2 py-0.5 bg-[#e2c2ff]'> Academic Collaboration</span>
-                            </strong>
+
+                            <motion.div
+                                initial={{ opacity: 0, y: 40 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.8 }}
+                                className='mt-8 xl:mt-12 '
+                            >
+                                <strong className='font-semibold xl:text-5xl md:text-4xl text-xl xl:leading-16 leading-8  md:leading-12 '>
+                                    <div className='pr-3'> Share, Learn, Collaborate, Succeed – Your Ultimate Hub for</div>
+                                    <span className='text-[#9237e1] dark:bg-transparent w-fit  px-2 py-0.5 bg-[#e2c2ff]'> Academic Collaboration</span>
+                                </strong>
+
+                            </motion.div>
+                            <motion.div
+                                initial={{ opacity: 0, y: 40 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.8 }}
+                                className='mt-4 xl:mt-8'
+                            >
+                                <strong className='font-semibold text-xl xl:text-2xl'>
+                                    We help students share notes, academic details, assignments, and AI-powered insights—all in one organized platform
+                                </strong>
+                                <Brain className='size-6 text-[#ea45bb] inline-flex items-center ' />
+                            </motion.div>
                         </motion.div>
-                        <motion.div
-                            initial={{ opacity: 0, y: 40 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className='mt-4 xl:mt-8'
-                        >
-                            <strong className='font-semibold text-xl xl:text-2xl'>
-                                We help students share notes, academic details, assignments, and AI-powered insights—all in one organized platform
-                            </strong>
-                            <Brain className='size-6 text-[#ea45bb] inline-flex items-center ' />
-                        </motion.div>
-                    </motion.div>
-                    {/* Buttons */}
+                    </div>
                     <motion.div
-                        initial={{ opacity: 0, y: 40 }}
-                        animate={{ opacity: 1, y: 0 }}
+                        initial={{ opacity: 0, x: 20, y: 20 }}
+                        animate={{ opacity: 1, x: 0, y: 0 }}
                         transition={{ duration: 0.8 }}
-                        className='flex mt-8 xl:mt-24 md:ml-14 ml-3 gap-3'>
-                        <Button text='Get Started' />
-                        <Button text='Learn More' />
+                        className='md:flex hidden w-[20%] items-center justify-center mt-24'>
+                        <Bulb />
                     </motion.div>
                 </div>
-                <motion.div
-                    initial={{ opacity: 0, x: 20, y: 20 }}
-                    animate={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{ duration: 0.8 }}
-                    className='md:flex hidden w-[20%] items-center justify-center mt-24'>
-                    <Bulb />
-                </motion.div>
             </div>
             {/* AI Card */}
             <div className='w-full p-2 dark:bg-neutral-900 shadow-md shadow-[#dd2bab] rounded-lg'>

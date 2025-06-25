@@ -30,9 +30,9 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   }, [darkmode]);
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-50 text-gray-900">
+    <div className="flex min-h-screen w-full bg-white text-gray-900">
       <main
-        className={`flex w-full flex-col bg-gray-50 dark:bg-black dark:text-white`}
+        className={`flex w-full flex-col bg-white dark:bg-black dark:text-white`}
       >
         {
           !showNavbar && <Navbar />

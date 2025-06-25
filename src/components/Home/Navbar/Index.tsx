@@ -36,7 +36,7 @@ const CustomNavbar = () => {
     ]
 
     return (
-        <div className="w-full z-40 sticky top-4">
+        <div className="w-full z-40 sticky top-2 md:top-4">
             <Navbar>
                 {/* Desktop Navigation */}
                 <NavBody>
