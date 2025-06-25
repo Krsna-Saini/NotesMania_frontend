@@ -127,11 +127,15 @@ export default MessageComp
 const AudioComponent = ({  fileUrl }: { fileUrl: string, fileName: string }) => {
   return (
     <div className='relative flex p-2 justify-between items-center rounded-lg '>
-      <div className='flex flex-col items-center gap-2 w-full'>
-        <div >
-          <audio src={fileUrl} controls className=' rounded' />
-        </div>
-      </div>
+      <div className="w-fit max-w-2xl z-40 px-3 py-2 rounded-xl bg-accent-foreground dark:accent shadow flex items-center gap-3">
+                    <audio
+                        controls
+                        src={fileUrl}
+                        className="h-8 w-48 dark:[&>::-webkit-media-controls-panel]:bg-transparent 
+                   [&>::-webkit-media-controls-panel]:bg-neutral-900"
+                    />
+                    <span className="text-sm dark:text-black text-white">Voice Message</span>
+                </div>
     </div>
   )
 }

@@ -41,7 +41,7 @@ const useAudioRecorder = () => {
         }
     };
 
-    return { isRecording, audioUrl, audioFile, startRecording, stopRecording };
+    return { isRecording, audioUrl, audioFile,setAudioFile, startRecording, stopRecording };
 };
 
 export default useAudioRecorder;
