@@ -358,7 +358,7 @@ const CreateAndJoinGroupComponent = ({ userId }: { userId: string }) => {
           <DropdownMenuSubTrigger>Create Group</DropdownMenuSubTrigger>
           <DropdownMenuSubContent
             sideOffset={4}
-            className="w-48 md:w-64 p-4 rounded-xl bg-white dark:bg-neutral-900"
+            className="w-48 md:w-64 p-4 md:translate-0 translate-x-1/2 translate-y-1/2 rounded-xl bg-white dark:bg-neutral-900"
           >
             <form className="flex flex-col gap-3" onSubmit={handleCreateGroup}>
               <label className="text-sm font-medium text-muted-foreground">
@@ -390,7 +390,7 @@ const CreateAndJoinGroupComponent = ({ userId }: { userId: string }) => {
           <DropdownMenuSubTrigger>Send Request</DropdownMenuSubTrigger>
           <DropdownMenuSubContent
             sideOffset={4}
-            className="p-4 w-86 min-h shadow-xl bg-white dark:bg-neutral-900 rounded-xl"
+            className="p-4 w-86 min-h md:translate-0 translate-x-1/2 translate-y-1/2 bg-white dark:bg-neutral-900 rounded-xl"
           >
             {/* Search input */}
             <div className="relative">
