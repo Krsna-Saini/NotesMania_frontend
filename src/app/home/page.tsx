@@ -46,7 +46,7 @@ const Home = () => {
                                 <div className="absolute inset-0 w-full h-full bg-black [mask-image:radial-gradient(350px_200px_at_top,transparent_20%,white)]"></div>
                             </div>
                         </div>
-                <div className='flex relative w-full overflow-hidden'>
+                <div className=' md:hidden flex relative w-full overflow-hidden'>
                     <div className=' mb-30'>
                         {/* INTRO */}
                         <motion.div
@@ -91,7 +91,7 @@ const Home = () => {
                 </div>
             </div>
             {/* AI Card */}
-            <div className='w-full p-2 dark:bg-neutral-900 shadow-md shadow-[#dd2bab] rounded-lg'>
+            <div className='w-full md:mt-20 p-2 dark:bg-neutral-900 shadow-md shadow-[#dd2bab] rounded-lg'>
                 <div className='flex flex-col-reverse md:flex-row items-center justify-between '>
                     <div className='mx-4 text-center md:text-start'>
                         <strong className='font-semibold text-4xl dark:text-white'>AI Powered </strong>

@@ -115,7 +115,7 @@ const ChatNavbar = ({ refetchLoading, typingUsers, GroupInfo, isMenuOpen, isFile
         </DropdownMenuTrigger>
         <DropdownMenuContent className=' h-full relative overflow-hidden w-88 md:w-114'>
 
-          <button className='absolute cursor-pointer flex gap-1 z-50 top-2.5 right-2 p-1 rounded-full bg-accent border border-accent-foreground text-accent-foreground' onClick={() => {
+          <button className='absolute top-14 cursor-pointer flex gap-1 z-50 md:top-2.5 right-2 p-1 rounded-full bg-accent border border-accent-foreground text-accent-foreground' onClick={() => {
             refetch()
           }}>
             <Loader size={20} className={`${refetchLoading && "animate-spin"}`} />
