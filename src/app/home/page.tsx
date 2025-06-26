@@ -18,10 +18,10 @@ const Home = () => {
         ws.onerror = (err) => console.error("❌ WebSocket Error", err);
     }, []);
     return (
-        <div>
+        <div className=''>
             {/* welcome Component */}
-            <div className=' relative w-full overflow-hidden'>
-                <div className="h-[20rem] md:h-[40rem] hidden md:flex w-full bg-white dark:bg-black flex-col items-center justify-center overflow-hidden rounded-md">
+            <div className='w-full overflow-hidden'>
+                <div className="h-[20rem] md:h-[40rem] sticky top-20 hidden md:flex w-full bg-white dark:bg-black flex-col items-center justify-center overflow-hidden rounded-md">
                             <h1 className="md:text-7xl text-3xl lg:text-9xl scale-105 font-bold text-center text-black dark:text-white relative z-20">
                                 NotesMania
                             </h1>

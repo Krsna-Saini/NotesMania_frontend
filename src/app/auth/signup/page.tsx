@@ -23,7 +23,7 @@ const Signup = () => {
           router.push('/auth/login')
         }
         else{
-          toast.error("fill the form correctly")
+          toast.error(data.errors[0].message || 'Registration failed')
         }
       })
 
