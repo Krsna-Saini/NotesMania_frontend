@@ -72,8 +72,6 @@ const Sidebar = ({
 
   /* If parent hasn’t delivered data yet, show skeletons */
   const groupsLoading = !GroupData;
-  const membersLoading = !groupMembers;
-  console.log(groupMembers)
   const membersData = groupMembers.map((member) => {
     return {
       id: member.member.id,
@@ -83,7 +81,7 @@ const Sidebar = ({
     }
   })
   return (
-    <div className="relative flex">
+    <div className="relative flex z-50">
       {/* ============== MENU SIDEBAR ============== */}
       <div
         className={`${isMenuOpen ? "w-[60px] " : "lg:w-[60px] lg:scale-100 w-0 scale-0"
@@ -133,7 +131,7 @@ const Sidebar = ({
             <img
               width={500}
               height={500}
-              src={userData.profileImageUrl?userData.profileImageUrl:"/meeting4.jpg"}
+              src={userData.profileImageUrl ? userData.profileImageUrl : "/meeting4.jpg"}
               className={`${isOpen ? "w-[150px] h-[150px]" : "w-[60px] h-[60px]"
                 } transition-all duration-500 object-cover rounded-full`}
               alt="Profile Image"
@@ -151,22 +149,13 @@ const Sidebar = ({
         </div>
         {/* --- Horizontal member avatars row --- */}
         {isOpen &&
-          (membersLoading ? (
-            /* Skeleton row for members */
-            <div className="flex gap-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Skeleton
-                  key={i}
-                  className="w-[40px] h-[40px] rounded-full shrink-0"
-                />
-              ))}
-            </div>
-          ) : groupMembers?.length ? (
-            <div className="flex flex-row relative z-50 items-center justify-center w-full">
-              <AnimatedTooltip items={membersData} />
-            </div>
-          )
-            : null)}
+          groupMembers?.length ? (
+          <div className="flex flex-row relative z-50 items-center justify-center w-full min-h-20 overflow-x-clip">
+            <AnimatedTooltip items={membersData} />
+          </div>
+        )
+          : null
+        }
         {/* ------- GROUPS & MEMBERS ------- */}
         <Command className="h-full">
           {/* Search input only when sidebar open */}
@@ -217,8 +206,8 @@ export default Sidebar;
 /* ----------------------------------------------------------------- */
 const GruopComponent = ({ group }: { group: groupType }) => (
   <div className="flex w-full overflow-hidden dark:hover:bg-accent hover:bg-gray-200 rounded-md">
-    <div className="flex w-fit items-center gap-3 mx-3 py-1 cursor-pointer">
-      <div className="w-[60px] h-[50px] flex items-center">
+    <div className="flex w-full items-center gap-3 mx-3 py-1 cursor-pointer">
+      <div className="w-[60px] h-[50px] flex items-center ">
         <Image
           width={500}
           height={500}
@@ -229,7 +218,7 @@ const GruopComponent = ({ group }: { group: groupType }) => (
       </div>
       <Link href={`/groups/${group.id}`} className="w-full">
         <div className="flex justify-between items-center">
-          <h2 className="font-semibold text-[1.09rem] line-clamp-1">
+          <h2 className="font-semibold text-lg max-w-40 line-clamp-1">
             {group.name}
           </h2>
           <Time commentDate={new Date()} />

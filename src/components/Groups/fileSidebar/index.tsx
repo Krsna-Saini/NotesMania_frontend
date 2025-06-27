@@ -9,10 +9,10 @@ const FileSidebar = ({ isOpen, setIsOpen }: {
 }) => {
     const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
     return (
-        <div className='relative z-[100] flex'>
+        <div className='relative z-[100]'>
             {/* Group FileSidebar */}
-            <div className={`${isOpen ? "w-[300px]" : "px-0 w-0 lg:w-[65px]"} absolute lg:relative transition-all flex flex-col overflow-hidden right-0 duration-500 h-[100vh] max-h-[100vh] pb-3 bg-white dark:bg-neutral-900 z-40 `}>
-                <div className='h-full overflow-hidden flex flex-col justify-between'>
+            <div className={`${isOpen ? "w-[300px]" : "px-0 w-0 lg:w-[65px]"} absolute lg:relative transition-all flex flex-col overflow-x-hidden right-0 duration-500 h-[100vh] overflow-auto pb-3 bg-white dark:bg-neutral-900 z-40 `}>
+                <div className='h-full flex flex-col justify-between'>
                     <div className='flex flex-col justify-between'>
                         {/* header */}
                         <div className={` flex bg-white dark:bg-neutral-900 z-50 mx-3 border-b-2 border-gray-300 py-3 gap-4 items-center `}>

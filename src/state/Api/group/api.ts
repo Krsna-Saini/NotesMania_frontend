@@ -276,8 +276,8 @@ export const graphqlGroupApi = createApi({
                 content
                 createdAt
                 type
-                attachments { fileUrl fileName fileType }
-                sender { id username email profileImageUrl  }
+                attachments { fileUrl fileName fileType uploadedAt}
+                sender { id username email profileImageUrl }
               }
             }
           }

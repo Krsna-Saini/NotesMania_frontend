@@ -94,7 +94,7 @@ const ChatBox = ({
           isLoading ?
             (
               // Skelton loading
-              <div className="flex flex-col gap-4 px-4 py-6">
+              <div className="flex flex-col gap-4 md:px-4 py-6">
                 {[...Array(3)].map((_, i) => (
                   <div
                     key={i}
@@ -157,7 +157,7 @@ const ChatBox = ({
                     <div
                       key={index}
                       className={`flex w-full px-4
-                    ${msg?.sender?.id === userId ? "justify-end" : "justify-start ml-6 md:ml-10"}
+                    ${msg?.sender?.id === userId ? "justify-end" : "justify-start ml-3 md:ml-10"}
                     ${msg?.sender?.id === userId && "mt-2"}
                   `}
                     >

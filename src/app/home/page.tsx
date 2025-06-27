@@ -2,7 +2,7 @@
 import HomeCard from '@/components/Home/HomeCard/Index'
 import Bulb from '@/components/Icons/Bulb/Index'
 import { motion } from 'framer-motion'
-import {  Brain } from 'lucide-react'
+import { Brain } from 'lucide-react'
 import Image from 'next/image'
 import React, { useEffect } from 'react'
 import { homeCardData } from '@/lib/utils'
@@ -22,30 +22,38 @@ const Home = () => {
             {/* welcome Component */}
             <div className='w-full overflow-hidden'>
                 <div className="h-[20rem] md:h-[40rem] sticky top-20 hidden md:flex w-full bg-white dark:bg-black flex-col items-center justify-center overflow-hidden rounded-md">
-                            <h1 className="md:text-7xl text-3xl lg:text-9xl scale-105 font-bold text-center text-black dark:text-white relative z-20">
-                                NotesMania
-                            </h1>
-                            <div className="w-[70rem] h-40 relative invert dark:invert-0">
-                                {/* Gradients */}
-                                <div className="absolute inset-x-20 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-[2px] w-3/4 blur-sm" />
-                                <div className="absolute inset-x-20 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px w-3/4" />
-                                <div className="absolute inset-x-60 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-sky-500 to-transparent h-[5px] w-1/4 blur-sm" />
-                                <div className="absolute inset-x-60 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-sky-500 to-transparent h-px w-1/4" />
+                    <h1 className="md:text-7xl text-3xl lg:text-9xl scale-105 font-bold text-center text-black dark:text-white relative z-20">
+                        NotesMania
+                    </h1>
+                    <div className="w-[70rem] h-40 relative invert dark:invert-0">
+                        {/* Gradients */}
+                        <div className="absolute inset-x-20 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-[2px] w-3/4 blur-sm" />
+                        <div className="absolute inset-x-20 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-indigo-500 to-transparent h-px w-3/4" />
+                        <div className="absolute inset-x-60 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-sky-500 to-transparent h-[5px] w-1/4 blur-sm" />
+                        <div className="absolute inset-x-60 invert-100 dark:invert-0 top-0 bg-gradient-to-r from-transparent via-sky-500 to-transparent h-px w-1/4" />
 
-                                {/* Core component */}
-                                <SparklesCore
-                                    background="transparent"
-                                    minSize={0.4}
-                                    maxSize={1}
-                                    particleDensity={1200}
-                                    className="w-full h-full"
-                                    particleColor="#FFFFFF"
-                                />
+                        {/* Core component */}
+                        <SparklesCore
+                            background="transparent"
+                            minSize={0.4}
+                            maxSize={1}
+                            particleDensity={1200}
+                            className="w-full h-full"
+                            particleColor="#FFFFFF"
+                        />
 
-                                {/* Radial Gradient to prevent sharp edges */}
-                                <div className="absolute inset-0 w-full h-full bg-black [mask-image:radial-gradient(350px_200px_at_top,transparent_20%,white)]"></div>
-                            </div>
-                        </div>
+                        {/* Radial Gradient to prevent sharp edges */}
+                        <div className="absolute inset-0 w-full h-full bg-black [mask-image:radial-gradient(350px_200px_at_top,transparent_20%,white)]"></div>
+                    </div>
+                        <button onClick={()=>{
+                            router.push("/auth/signup")
+                        }} className="relative mt-2 inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50">
+                            <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
+                            <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-5 py-2 text font-medium text-white backdrop-blur-3xl">
+                                Get Started
+                            </span>
+                        </button>
+                    </div>
                 <div className=' md:hidden flex relative w-full overflow-hidden'>
                     <div className=' mb-30'>
                         {/* INTRO */}

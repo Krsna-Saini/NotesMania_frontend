@@ -1,7 +1,6 @@
-import React, { useRef, useEffect, useState} from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { messageType } from '@/lib/utils'
-import Image from 'next/image'
-import { Download, File, User } from 'lucide-react'
+import {  Loader2, User } from 'lucide-react'
 import Time from '../../Multipurpose/formattedTime/Index'
 import SolidTriangle from '@/components/Icons/solidtriangle';
 import FilterLinks from '../FilterLinks';
@@ -28,11 +27,11 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
   return (
     <motion.div
       layout
-      initial={{ y:20, opacity: 0, scale: 0.8 }}
-      animate={{y:0, opacity: 1, scale: 1 }}
+      initial={{ y: 20, opacity: 0, scale: 0.8 }}
+      animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.3 }}
-      ref={textRef} className='min-w-[200px] relative  max-w-80 md:max-w-2xl md:min-w-[350px] w-full rounded-3xl px-1 md:px-2  flex'>
+      ref={textRef} className='min-w-[200px] relative   md:max-w-2xl md:min-w-[350px] w-full rounded-3xl px-1 md:px-2  flex'>
 
       {/* User and time detail */}
 
@@ -42,15 +41,15 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
             <>
               {
                 message.sender?.profileImageUrl ?
-                  <img src={message.sender.profileImageUrl} alt="profile image" width={100} height={100} className='size-9 rounded-full object-cover' />
+                  <img src={message.sender.profileImageUrl} alt="profile image" width={100} height={100} className=' size-6 md:size-9 rounded-full object-cover' />
                   :
-                  <User className='size-9  border-2 border-black dark:border-white rounded-full' />
+                  <User className=' size-6 md:size-9  border-2 border-black dark:border-white rounded-full' />
               }
             </>
           )
         }
       </div>
-      <div className='flex flex-col  md:w-full mt-2'>
+      <div className='flex flex-col max-w-80 md:max-w-full mt-2'>
         <div>
           <div className={` ${userMessage ? "gap-2" : "justify-between"}  flex  w-full px-2 `}>
             <p className='text-sm dark:text-white'>{userMessage ? "You ," : message.sender?.username}</p>
@@ -64,13 +63,11 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
             <div
               className={
                 `absolute 
-                ${
-                  userMessage ?
+                ${userMessage ?
                   "right-0 rotate-45 translate-x-1/2 text-gray-200 dark:text-neutral-800"
-                  :"left-0 -translate-x-1/2 -rotate-45 text-gray-100 dark:text-neutral-700"
+                  : "left-0 -translate-x-1/2 -rotate-45 text-gray-100 dark:text-neutral-700"
                 } 
-                ${
-                message_location === "top" ? " top-0 -translate-y-1/2" : "hidden"
+                ${message_location === "top" ? " top-0 -translate-y-1/2" : "hidden"
                 } 
                 `
               }>
@@ -87,7 +84,7 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
             }
 
             {/* rendering Attachments */}
-            
+
             {
               attachments.length > 0 && (
                 <div className='p-2 md:p-4  dark:text-white'>
@@ -99,17 +96,17 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
                     }
                     {
                       videoFiles.map((video, index) => (
-                        <VideoComponent key={index} fileName={video.fileName} fileUrl={video.fileUrl} />
+                        <VideoComponent key={index} fileType={video.fileType} uploadedAt={video.uploadedAt} fileName={video.fileName} fileUrl={video.fileUrl} />
                       ))
                     }
                     {
                       imageFiles.map((image, index) => (
-                        <ImageComponent key={index} fileName={image.fileName} fileUrl={image.fileUrl} />
+                        <ImageComponent key={index} uploadedAt={image.uploadedAt} fileName={image.fileName} fileType={image.fileType} fileUrl={image.fileUrl} />
                       ))
                     }
                     {
                       documentFiles.map((doc, index) => (
-                        <DocumentComponent key={index} fileName={doc.fileName} fileUrl={doc.fileUrl} fileType={doc.fileType} />
+                        <DocumentComponent key={index} uploadedAt={doc.uploadedAt} fileName={doc.fileName} fileUrl={doc.fileUrl} fileType={doc.fileType} />
                       ))
                     }
                   </div>
@@ -124,129 +121,192 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
 }
 
 export default MessageComp
-const AudioComponent = ({  fileUrl }: { fileUrl: string, fileName: string }) => {
+const AudioComponent = ({ fileUrl }: { fileUrl: string, fileName: string }) => {
   return (
     <div className='relative flex p-2 justify-between items-center rounded-lg '>
-      <div className="w-fit max-w-2xl z-40 px-3 py-2 rounded-xl bg-accent-foreground dark:accent shadow flex items-center gap-3">
-                    <audio
-                        controls
-                        src={fileUrl}
-                        className="h-8 w-48 dark:[&>::-webkit-media-controls-panel]:bg-transparent 
+      <div className="w-full max-w-2xl px-3 py-2 rounded-xl bg-accent-foreground dark:accent shadow flex items-center gap-3">
+        <audio
+          controls
+          src={fileUrl}
+          className="h-8 w-48 dark:[&>::-webkit-media-controls-panel]:bg-transparent 
                    [&>::-webkit-media-controls-panel]:bg-neutral-900"
-                    />
-                    <span className="text-sm dark:text-black text-white">Voice Message</span>
-                </div>
+        />
+      </div>
     </div>
   )
 }
-const ImageComponent = ({ fileName, fileUrl }: { fileUrl: string, fileName: string }) => {
+const ImageComponent = ({ fileName, fileType, fileUrl, uploadedAt }: { fileUrl: string, uploadedAt: Date, fileType: string, fileName: string }) => {
+  const [dowloading, setdowloading] = useState<boolean>(false)
+  return (
+    <div className='relative max-w-74 md:w-full flex justify-between items-center'>
+      <motion.div
+        className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
+      >
+        <div className='rounded-lg  '>
+          <img src={fileUrl} alt={fileName} className='size-14 min-w-14  object-cover rounded' />
+        </div>
+        <div className='flex flex-col justify-between h-full w-full ml-3 text-sm md:text-base'>
+          <div className="flex justify-between w-full items-center gap-2 md:gap-4">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              layout
+              className=" text-neutral-700 dark:text-neutral-300 truncate max-w-30 md:max-w-xs"
+            >
+              {fileName}
+            </motion.p>
+            <button
+              onClick={() => handleDownload({ fileName, fileUrl, fileType, setdowloading })}
+              className="rounded-lg px-2 py-1 w-fit shrink-0 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-white shadow-input"
+            >
+              {dowloading ? (
+                <>
+                  <Loader2 className="animate-spin w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  Download
+                </>
+              )}
+            </button>
+          </div>
+          <div className="flex text-sm flex-row items-center md:items-center w-full mt-2 justify-between text-neutral-600 dark:text-neutral-400">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              layout
+              className="px-1 py-0.5 rounded-md bg-gray-100 dark:bg-neutral-800"
+            >
+              {fileType}
+            </motion.p>
+
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} layout className='text-xs md:text-sm flex items-center gap-1'>
+              <span className='sm:flex hidden'>uploadedAt</span>   {new Date(uploadedAt).toLocaleDateString()}
+            </motion.p>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  )
+}
+const VideoComponent = ({ fileName, fileType, fileUrl, uploadedAt }: { fileUrl: string, uploadedAt: Date, fileType: string, fileName: string }) => {
   const [dowloading, setdowloading] = useState<boolean>(false)
   return (
     <div className='relative flex justify-between items-center'>
-      <div className='flex gap-2 w-full items-center justify-between rounded bg-white  cursor-pointer'>
-        <div className='flex items-center p-2 gap-3'>
-          <div className='rounded-lg  '>
-            <img src={fileUrl} alt={fileName} className='size-10 object-cover rounded' />
-          </div>
-          <span className='text-sm dark:text-black line-clamp-1 '>{fileName}</span>
+      <motion.div
+        className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
+      >
+        <div className='rounded-lg  '>
+          <img src={fileUrl} alt={fileName} className='size-14 min-w-14  object-cover rounded' />
         </div>
-        <div className='flex items-center justify-center p-2'>
-        {
-          dowloading ? (
-            <div>
-              <Image
-                alt='dowloading gif'
-                width={500}
-                height={300}
-                src={'/dowload.gif'}
-                className='size-11 min-w-10 invert-100 rounded-full'
-              />
-            </div>
-          ) : (
-            <Download onClick={
-              () => handleDownload({ fileName, fileUrl, setdowloading })} className='size-8 cursor-pointer min-w-8 p-2 bg-accent hover:scale-105 hover:bg-black text-accent-foreground rounded-full' />
-          )
-        }
-        </div>
-      </div>
-    </div>
-  )
-}
-const VideoComponent = ({ fileName, fileUrl }: { fileUrl: string, fileName: string }) => {
-  const [dowloading, setdowloading] = useState<boolean>(false)
-  return (
-    <div className='relative flex justify-between items-center '>
-      <div className='flex flex-col gap-2 w-full'>
-        <div className='flex items-center gap-3ounded-lg bg-teal-200 hover:bg-teal-200 cursor-pointer'>
-          <div className='p-2 rounded-lg'>
-            <video src={fileUrl} controls className='size-9 object-cover rounded-full' />
+        <div className='flex flex-col justify-between h-full w-full ml-3 text-sm md:text-base'>
+          <div className="flex justify-between w-full items-center gap-2 md:gap-4">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              layout
+              className=" text-neutral-700 dark:text-neutral-300 truncate max-w-35 md:max-w-xs"
+            >
+              {fileName}
+            </motion.p>
+            <button
+              onClick={() => handleDownload({ fileName, fileUrl, fileType, setdowloading })}
+              className="rounded-lg px-2 py-1 w-fit shrink-0 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-white shadow-input"
+            >
+              {dowloading ? (
+                <>
+                  <Loader2 className="animate-spin w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  Download
+                </>
+              )}
+            </button>
           </div>
-          <span className='text-sm'>{fileName}</span>
-        </div>
-      </div>
-      {
-        dowloading ? (
-          <div>
-            <Image
-              alt='dowloading gif'
-              width={500}
-              height={300}
-              src={'/dowload.gif'}
-              className='size-11 invert-100  rounded-full'
-            />
+          <div className="flex text-sm flex-row items-center md:items-center w-full mt-2 justify-between text-neutral-600 dark:text-neutral-400">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              layout
+              className="px-1 py-0.5 rounded-md bg-gray-100 dark:bg-neutral-800"
+            >
+              {fileType}
+            </motion.p>
+
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} layout className='text-xs md:text-sm flex items-center gap-1'>
+              <span className='sm:flex hidden'>uploadedAt</span>   {new Date(uploadedAt).toLocaleDateString()}
+            </motion.p>
           </div>
-        ) : (
-          <Download onClick={
-            () => handleDownload({ fileName, fileUrl, fileType: "video", setdowloading })} className='size-10 cursor-pointer p-2  bg-gray-200 dark:bg-black rounded-full' />
-        )
-      }
+        </div>
+      </motion.div>
     </div>
   )
 }
 
 
 
-const DocumentComponent = ({ fileName, fileUrl, fileType }: {
+const DocumentComponent = ({ fileName, fileUrl, fileType , uploadedAt }: {
   fileUrl: string,
   fileName: string,
   fileType: string,
+  uploadedAt: Date
 }) => {
   const [dowloading, setdowloading] = useState<boolean>(false)
   return (
-    <div className='relative flex justify-between items-center '>
-      <div className='flex gap-2 w-full p-2 items-center justify-between rounded bg-indigo-100 hover:bg-indigo-200 cursor-pointer'>
-        <div className='flex items-center gap-3'>
-          <div className='p-2 rounded-lg bg-indigo-300 '>
-            <File className='text-indigo-600 bg-indigo-300  rounded-full' />
-          </div>
-          <span className='text-sm dark:text-black line-clamp-1'>{fileName}</span>
-
+    <div className='relative flex justify-between items-center'>
+      <motion.div
+        className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
+      >
+        <div className='rounded-lg  '>
+          <img src={"/doc.svg"} alt={fileName} className='size-14 min-w-14  object-cover rounded' />
         </div>
-        {
-          dowloading ? (
-            <div>
-              <Image
-                alt='dowloading gif'
-                width={500}
-                height={300}
-                src={'/dowload.gif'}
-                className='size-11 min-w-10 invert-100 rounded-full'
-              />
-            </div>
-          ) : (
-            <Download onClick={
-              () => handleDownload({ fileName, fileUrl, fileType, setdowloading })} className='size-8 cursor-pointer min-w-8 p-2 bg-accent hover:scale-105 hover:bg-black text-accent-foreground rounded-full' />
-          )
-        }
-      </div>
+        <div className='flex flex-col justify-between h-full w-full ml-3 text-sm md:text-base'>
+          <div className="flex justify-between w-full items-center gap-2 md:gap-4">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              layout
+              className=" text-neutral-700 dark:text-neutral-300 truncate max-w-35 md:max-w-xs"
+            >
+              {fileName}
+            </motion.p>
+            <button
+              onClick={() => handleDownload({ fileName, fileUrl, fileType, setdowloading })}
+              className="rounded-lg px-2 py-1 w-fit shrink-0 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-white shadow-input"
+            >
+              {dowloading ? (
+                <>
+                  <Loader2 className="animate-spin w-4 h-4" />
+                </>
+              ) : (
+                <>
+                  Download
+                </>
+              )}
+            </button>
+          </div>
+          <div className="flex text-sm flex-row items-center md:items-center w-full mt-2 justify-between text-neutral-600 dark:text-neutral-400">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              layout
+              className="px-1 py-0.5 truncate max-w-28 md:max-w-40 rounded-md bg-gray-100 dark:bg-neutral-800"
+            >
+              {fileType}
+            </motion.p>
 
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} layout className='text-xs md:text-sm flex items-center gap-1'>
+              <span className='sm:flex hidden'>uploadedAt</span>   {new Date(uploadedAt).toLocaleDateString()}
+            </motion.p>
+          </div>
+        </div>
+      </motion.div>
     </div>
   )
 }
 export const Message = React.memo(MessageComp, (prevProps, nextProps) => {
-  // Compare the message content and attachments
   const isSameContent = prevProps.message.content === nextProps.message.content;
   const isSameAttachments = JSON.stringify(prevProps.message.attachments) === JSON.stringify(nextProps.message.attachments);
-  // If both content and attachments are the same, do not re-render
   return isSameContent && isSameAttachments;
 });

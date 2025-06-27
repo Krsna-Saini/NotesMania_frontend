@@ -15,7 +15,7 @@ const ChatInput = ({ senderId, groupId, setSendingMessage, sendingMessage }: {
     sendingMessage: boolean
 }) => {
     const [isOpen, setIsOpen] = useState<boolean>(true);
-    const { isRecording, audioFile,setAudioFile, startRecording, stopRecording } = useAudioRecorder();
+    const { isRecording, audioFile, setAudioFile, startRecording, stopRecording } = useAudioRecorder();
     const [text, setText] = useState("");
     const [files, setFiles] = useState<File[]>([]);
     const [sendMessage] = useSendMessageMutation()
@@ -52,48 +52,65 @@ const ChatInput = ({ senderId, groupId, setSendingMessage, sendingMessage }: {
         debouncedStopTyping();
     };
 
+    // Utility to escape for GraphQL-safe string
+    function escapeForGraphQL(str: string): string {
+        return str
+            .replace(/\\/g, '\\\\') // backslashes
+            .replace(/"/g, '\\"')   // double quotes
+            .replace(/\n/g, '\\n'); // line breaks
+    }
+
     // Handle send
     const handleSend = async () => {
-        setSendingMessage(true)
-        let attachments = []
-        if (files.length > 0 || audioFile) {
-            const formdata = new FormData()
-            files.forEach((file) => {
-                formdata.append('files', file)
-            });
-            if (audioFile) {
-                formdata.append('files', audioFile)
-            }
-            formdata.append('userId', senderId);
-            formdata.append('groupId', groupId);
+        setSendingMessage(true);
 
-            const response = await fetch(`${Backend_url}/upload`, {
-                method: 'POST',
-                body: formdata,
-                headers: {
-                    'Accept': 'application/json'
+        try {
+            let attachments = [];
+
+            // Upload attachments if needed
+            if (files.length > 0 || audioFile) {
+                const formdata = new FormData();
+                files.forEach((file) => formdata.append('files', file));
+                if (audioFile) formdata.append('files', audioFile);
+                formdata.append('userId', senderId);
+                formdata.append('groupId', groupId);
+
+                const response = await fetch(`${Backend_url}/upload`, {
+                    method: 'POST',
+                    body: formdata,
+                    headers: { Accept: 'application/json' }
+                });
+
+                const data = await response.json();
+                if (!data?.attachmentsArray) {
+                    console.error("Invalid attachment response", data);
+                    return;
                 }
-            })
-            attachments = await response.json()
-            if (attachments.length === 0 && (files.length > 0 || audioFile)) {
-                return console.log("attachment is not uploaded")
+                attachments = data.attachmentsArray;
             }
+
+            // Send text + attachments
+            if (text || attachments.length > 0) {
+                const escapedText = escapeForGraphQL(text);
+                await sendMessage({
+                    senderId,
+                    groupId,
+                    type: "text",
+                    content: escapedText,
+                    attachments
+                });
+            }
+
+            setText('');
+            setFiles([]);
+            setAudioFile(null);
+        } catch (error) {
+            console.error("Send message failed:", error);
+        } finally {
+            setSendingMessage(false);
         }
-        if (text || attachments) {
-            sendMessage({
-                senderId: senderId,
-                groupId: groupId,
-                type: "text",
-                content: text,
-                attachments: attachments.attachmentsArray || []
-            }).then((data) => {
-                console.log(data)
-            })
-        }
-        setText('')
-        setFiles([])
-        setAudioFile(null);
     };
+
 
     return (
         <div className="flex flex-col items-center gap-1 md:gap-3 w-full mx-10 md:mx-15 lg:mx-20 max-w-3xl">
@@ -101,7 +118,7 @@ const ChatInput = ({ senderId, groupId, setSendingMessage, sendingMessage }: {
                 <FileUpload files={files} setFiles={setFiles} isOpen={isOpen} setIsOpen={setIsOpen} />
             </div>
             {audioFile && (
-                <div className="w-fit max-w-2xl z-40 px-3 py-2 rounded-xl bg-accent-foreground dark:accent shadow flex items-center gap-3">
+                <div className="w-fit max-w-2xl z-30 px-3 py-2 rounded-xl bg-accent-foreground dark:accent shadow flex items-center gap-3">
                     <audio
                         controls
                         src={URL.createObjectURL(audioFile)}
@@ -113,7 +130,7 @@ const ChatInput = ({ senderId, groupId, setSendingMessage, sendingMessage }: {
             )}
 
             <div className="flex w-full items-center gap-1 md:gap-3">
-                <div className="z-[50] bg-accent w-full py-2 dark:bg-accent-foreground flex flex-col justify-center items-center rounded-2xl  gap-2 border">
+                <div className="z-40 bg-accent w-full py-2 dark:bg-accent-foreground flex flex-col justify-center items-center rounded-2xl  gap-2 border">
 
                     {/* handle input */}
                     <div className="flex w-full items-center px-2 rounded-full">
@@ -173,7 +190,7 @@ const ChatInput = ({ senderId, groupId, setSendingMessage, sendingMessage }: {
                 </div>
 
                 <button
-                    className=" cursor-pointer z-[50]"
+                    className=" cursor-pointer z-40"
                     onClick={handleSend}
                     disabled={sendingMessage}
                 >
