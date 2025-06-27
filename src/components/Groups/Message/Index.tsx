@@ -31,7 +31,7 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.3 }}
-      ref={textRef} className='min-w-[200px] relative   md:max-w-2xl md:min-w-[350px] w-full rounded-3xl px-1 md:px-2  flex'>
+      ref={textRef} className='min-w-[200px] relative w-full  md:max-w-2xl lg:max-w-3xl md:min-w-[350px] rounded-3xl px-1 md:px-2  flex'>
 
       {/* User and time detail */}
 
@@ -76,7 +76,7 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
             {
               message.content && (
                 <div className='p-2 md:px-4  dark:text-white'>
-                  <div className="break-words h-auto md:text-sm">
+                  <div className=" h-auto md:text-sm">
                     <FilterLinks content={message.content} />
                   </div>
                 </div>
@@ -138,7 +138,7 @@ const AudioComponent = ({ fileUrl }: { fileUrl: string, fileName: string }) => {
 const ImageComponent = ({ fileName, fileType, fileUrl, uploadedAt }: { fileUrl: string, uploadedAt: Date, fileType: string, fileName: string }) => {
   const [dowloading, setdowloading] = useState<boolean>(false)
   return (
-    <div className='relative max-w-74 md:w-full flex justify-between items-center'>
+    <div className='relative max-w-74 md:max-w-full flex justify-between items-center'>
       <motion.div
         className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
       >
