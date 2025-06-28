@@ -54,7 +54,7 @@ export interface GetUserResponse {
     };
   };
 }
-const Backend_url = "http://localhost:4000/graphql"
+const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlGroupApi = createApi({
   reducerPath: 'graphqlGroupApi',
   tagTypes: ['Group', 'Attachments'], // Add this line
