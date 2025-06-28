@@ -60,7 +60,7 @@ export const SideBarMenuitems = [
     },
     {
         title:"Assistant",
-        url:"/ai-assistance",
+        url:"/chat",
         icon: BotIcon
     },
     {

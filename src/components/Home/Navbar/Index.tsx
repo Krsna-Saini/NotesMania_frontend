@@ -31,7 +31,7 @@ const CustomNavbar = () => {
     const navItems = [
         { name: "Docs", link: "/docs" },
         { name: "Groups", link: "/groups/_auto" },
-        { name: "Assistant", link: "/ai-assistance" },
+        { name: "Assistant", link: "/chat" },
         { name: "About", link: "/about" },
     ]
 

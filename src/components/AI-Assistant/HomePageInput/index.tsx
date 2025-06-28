@@ -3,18 +3,19 @@ import { ArrowUp } from 'lucide-react'
 import React, { useRef, forwardRef, useImperativeHandle, useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { useDispatch, useSelector } from 'react-redux'
-import { setMessages, setNewChatId, themeStatetype } from '@/state/Global/index'
-import { generateChatTitle } from '@/lib/helper/generateTitle'
 import { useAddAiResponseMutation, useUpdateChatNameMutation } from '@/state/Api/ai-assistant/api'
+import { useDispatch } from 'react-redux'
+import { setMessages, setNewChatId, themeStatetype } from '@/state/Global'
+import { generateChatTitle } from '@/lib/helper/generateTitle'
+import { useSelector } from 'react-redux'
 const InputMessage = forwardRef(({ sendMessage }: {
     sendMessage: (inputText: string, chatId: string) => void,
 }, ref) => {
+    const userData= useSelector((state: { global: themeStatetype}) => state.global.user);
     const dispatch = useDispatch()
     const [addAiResponse] = useAddAiResponseMutation()
     const inputRef = useRef<HTMLTextAreaElement>(null);
-    const userData=useSelector((state:{global:themeStatetype})=>state.global.user)
-    const userId=userData.id
+    const userId  = userData.id
     const router = useRouter()
     const [creatingNewChat, setCreatingNewChat] = useState<boolean>(false)
     const [updateChatName] = useUpdateChatNameMutation();
@@ -45,13 +46,13 @@ const InputMessage = forwardRef(({ sendMessage }: {
                 userId: userId || "",
                 name: "New Chat",
             }).unwrap();
-            console.log(chatData)
+
             const newChatId = chatData?.data?.addAiResponse?.id;
             if (!newChatId) throw new Error("Chat ID not received");
 
             dispatch(setMessages([])); // Clear previous
             dispatch(setNewChatId(newChatId));
-            router.push(`/ai-assistance/${newChatId}`); // Route immediately
+            router.push(`/chat/${newChatId}`); // Route immediately
 
             // 2. Start conversation right away
             sendMessage(inputText, newChatId);
@@ -62,9 +63,7 @@ const InputMessage = forwardRef(({ sendMessage }: {
                     if (!title || !userId) return;
                     await updateChatName({chatId:newChatId,name:title , userId:userId})
                 })
-                .catch((err)=>{
-                    console.log(err)
-                });
+                .catch(console.error);
 
             // 4. Clear input
             if (inputRef.current) {

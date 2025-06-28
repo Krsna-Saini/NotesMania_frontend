@@ -12,7 +12,6 @@ const Chat = () => {
   const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<{ setValue: (val: string) => void, getValue: () => string, clear: () => void }>(null);
   const sendMessageToAi = useCallback((InputMessage: string , chatId:string) => {
-    
     sendMessage({
       selectedTextForQuery:"",
       inputText: InputMessage,

@@ -6,15 +6,14 @@ import { useDeleteChatMutation } from '@/state/Api/ai-assistant/api';
 import { useRouter } from "next/navigation";
 import { useSelector } from 'react-redux';
 import { themeStatetype } from '@/state/Global';
-
 const ModalDeleteChat = ({ isOpen, onClose, id }: {
     isOpen: boolean,
     onClose: () => void,
     id: string,
 }) => {
+    const userData=useSelector((state:{global:themeStatetype}) => state.global.user);
     const router = useRouter();
-    const userData=useSelector((state:{global:themeStatetype})=>state.global.user)
-    const userId=userData.id
+    const userId=userData.id;
     const [deleteChat] = useDeleteChatMutation();
     const [loading, setLoading] = useState(false); // <-- loading state
 

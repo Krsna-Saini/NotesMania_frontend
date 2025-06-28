@@ -20,15 +20,15 @@ import {
 } from "@/components/ui/command"
 import NewChatIcon from "../../Icons/newChat"
 import { Cross, Pencil, MessageCircle, Save, DropletOff } from "lucide-react"
+import { useGetAiHistoryByUserQuery, useUpdateChatNameMutation, useAddAiResponseMutation } from '@/state/Api/ai-assistant/api'
 import ModalNewChat from "@/components/AI-Assistant/CreateNewChat";
 import Button from "../../Multipurpose/Button/Index"
 import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDispatch, useSelector } from "react-redux"
-import { setMessages } from "@/state/Global"
-import { useAddAiResponseMutation, useGetAiHistoryByUserQuery, useUpdateChatNameMutation } from "@/state/Api/ai-assistant/api"
-import { RootState } from "@/state/store"
+import { setMessages, themeStatetype } from "@/state/Global"
+
 const AppSidebar = ({ setIsOpen, isOpen }: {
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
     isOpen: boolean
@@ -36,8 +36,7 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
     const dispatch = useDispatch()
     const path = usePathname()
     const router = useRouter()
-    const userData = useSelector((state: RootState) => state.global.user)
-    const userId  = userData.id
+    const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id);
     const [addAiResponse] = useAddAiResponseMutation();
     const [updateChatName] = useUpdateChatNameMutation();
     const { toggleSidebar, open } = useSidebar()
@@ -45,9 +44,9 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
     const [newName, setNewName] = useState<string>("")
     const [EditingId, setIsEditing] = useState<string>("")
 
-    const { data: Response, refetch, isLoading } = useGetAiHistoryByUserQuery({ userId: userId || "" })
+    const { data: Response,error, refetch, isLoading } = useGetAiHistoryByUserQuery({ userId: userId || "" })
     const ChatData = Response?.data?.getAiHistoryByUser || [];
-    
+     console.log(error)
     const HandleClick = async (chatId: string) => {
         dispatch(setMessages([]))
         router.push(`/chat/${chatId}`);
@@ -55,9 +54,9 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
 
     const handleUpdateChatName = async (chatId: string, chatName: string) => {
         setUpdatingName(true)
-        if(userId){
-            await updateChatName({ chatId, name: chatName , userId:userId})
-        }  
+        if (userId) {
+            await updateChatName({ chatId, name: chatName, userId: userId })
+        }
         await refetch()
         setUpdatingName(false)
         setIsEditing("")

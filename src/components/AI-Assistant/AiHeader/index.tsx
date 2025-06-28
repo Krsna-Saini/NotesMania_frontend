@@ -178,6 +178,16 @@ const AIHeader = ({ setIsOpen, open, toggleSidebar, id }: {
 
                 {/* User Info */}
 
+                <div className="md:flex gap-1 hidden">
+                    {
+                        // seperator
+                        id &&
+                        (
+                            <div className="h-8 border-[1px] border-gray-500 mx-2"></div>
+                        )
+                    }
+
+                </div>
             </div>
         </div>
     )

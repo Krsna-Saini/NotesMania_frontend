@@ -4,7 +4,7 @@ import React, { useRef, forwardRef, useImperativeHandle } from 'react'
 import Image from 'next/image'
 import TextArrowIcon from '../../Icons/TextArrow';
 import { useSelector } from 'react-redux';
-import { RootState } from "@/state/store";
+import { themeStatetype } from '@/state/Global';
 
 const InputMessage = forwardRef(({chatStarted, sendMessage, selectedTextForQuery, setSelectedTextForQuery }: {
   sendMessage: (inputText: string) => void,
@@ -13,7 +13,7 @@ const InputMessage = forwardRef(({chatStarted, sendMessage, selectedTextForQuery
   selectedTextForQuery: string
 }, ref) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const loading = useSelector((state :RootState)=>state.global.loading)
+  const loading = useSelector((state :{global:themeStatetype})=>state.global.loading)
   // Allow parent to access inputRef methods
   useImperativeHandle(ref, () => ({
     setValue: (value: string) => {

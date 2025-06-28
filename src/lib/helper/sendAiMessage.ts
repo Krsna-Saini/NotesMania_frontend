@@ -1,6 +1,11 @@
 import { AiInstructor } from "../utils";
-import {store} from '@/state/store'
-import { addMessage, updateLastMessage, setLoading, setNewChatId } from "@/state/Global/index";
+import { store } from "@/state/store";
+import {
+  addMessage,
+  updateLastMessage,
+  setLoading,
+  setNewChatId,
+} from "@/state/Global/index";
 
 interface Message {
   role: "user" | "assistant";
@@ -16,7 +21,8 @@ interface MessageInput {
   selectedText?: string | null;
   error?: boolean;
 }
-const Backend_url=process.env.BACKEND_URL
+
+
 export const sendMessage = async ({
   inputText,
   selectedTextForQuery,
@@ -41,40 +47,21 @@ export const sendMessage = async ({
   // saving user message
   dispatch(addMessage(userMessage));
   dispatch(setLoading(true));
-
   document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
-
+  // build prompt
   const prompt = selectedTextForQuery.trim()
     ? `I am going to give you a statement or paragraph, and based on that, I'm going to ask a query. The paragraph is *${selectedTextForQuery}* and the query is *${inputText}*`
     : inputText;
-
-  
-  const requestBody = {
-    model: "deepseek/deepseek-chat",
-    frequency_penalty: 1,
-    logprobs: true,
-    top_logprobs: 5,
-    max_tokens: 1500,
-    n: 1,
-    presence_penalty: 1,
-    temperature: 0.7,
-    stream: true,
-    response_format: { type: "text" },
-    messages: [
-      { role: "system", content: AiInstructor },
-      { role: "user", content: prompt },
-    ],
-  };
-
+  const InstructedText=AiInstructor+prompt;
   try {
-    // saving user message 
+    // saving user message
     await appendMessage({ chatId, message: userMessage });
 
-    // fetcging the ai response
-    const res = await fetch(`${Backend_url}/api/chat`, {
+    // —— REPLACED API CALL & STREAMING LOGIC STARTS HERE ——
+    const res = await fetch(`https://notes-mania-frontend.vercel.app/api/grok`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody),
+      body: JSON.stringify({ text: InstructedText }),
     });
 
     if (!res.body) throw new Error("No response body");
@@ -86,45 +73,36 @@ export const sendMessage = async ({
     dispatch(addMessage(assistantMessage));
 
     let accumulatedContent = "";
+    let isFirstChunk = true;
 
-    // accumulating the response
-    
-    const readChunk = async () => {
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
 
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split("\n").filter(line => line.trim().startsWith("data:"));
+      let chunk = decoder.decode(value, { stream: true });
 
-        for (const line of lines) {
-          const jsonStr = line.replace(/^data:\s*/, "").trim();
-          if (!jsonStr || jsonStr === "[DONE]") continue;
-
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const content = parsed?.choices?.[0]?.delta?.content;
-            if (content) {
-              accumulatedContent += content;
-              dispatch(updateLastMessage({ content: accumulatedContent, pending: true }));
-            }
-          } catch (err) {
-            console.warn("Skipping invalid JSON:", jsonStr, err);
-          }
-        }
+      // strip leading quote on very first chunk
+      if (isFirstChunk) {
+        chunk = chunk.replace(/^"/, "");
+        isFirstChunk = false;
       }
-    };
 
-    await readChunk();
+      accumulatedContent += chunk;
+      dispatch(updateLastMessage({ content: accumulatedContent, pending: true }));
+    }
+    // strip trailing quote after the loop
+    accumulatedContent = accumulatedContent.replace(/"$/, "");
+    // —— REPLACED API CALL & STREAMING LOGIC ENDS HERE ——
 
-    // if no result is generated then saving an error message
+    // handle empty or error
     if (!accumulatedContent.trim()) {
-      dispatch(updateLastMessage({
-        content: "An error occurred while getting response",
-        pending: false,
-        error: true,
-      }));
-
+      dispatch(
+        updateLastMessage({
+          content: "An error occurred while getting response",
+          pending: false,
+          error: true,
+        })
+      );
       await appendMessage({
         chatId,
         message: {
@@ -133,36 +111,24 @@ export const sendMessage = async ({
           error: true,
         },
       });
-
     } else {
-
-      // confirming proper response
-      dispatch(updateLastMessage({
-        content: accumulatedContent,
-        pending: false,
-      }));
-
-      // saving ai response
+      dispatch(updateLastMessage({ content: accumulatedContent, pending: false }));
       await appendMessage({
         chatId,
-        message: {
-          role: "assistant",
-          content: accumulatedContent,
-        },
+        message: { role: "assistant", content: accumulatedContent },
       });
-
     }
   } catch (error) {
-
-    // error handeling 
+    // error handling
     console.error("Error sending message:", error);
-    dispatch(setNewChatId(""))
-    dispatch(updateLastMessage({
-      content: "⚠️ An error occurred while getting response.",
-      pending: false,
-      error: true,
-    }));
-
+    dispatch(setNewChatId(""));
+    dispatch(
+      updateLastMessage({
+        content: "⚠️ An error occurred while getting response.",
+        pending: false,
+        error: true,
+      })
+    );
     await appendMessage({
       chatId,
       message: {
@@ -174,4 +140,4 @@ export const sendMessage = async ({
   } finally {
     dispatch(setLoading(false));
   }
-}; 
+};
