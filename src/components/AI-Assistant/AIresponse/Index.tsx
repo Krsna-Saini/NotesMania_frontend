@@ -7,7 +7,6 @@ import "katex/dist/katex.min.css";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { a11yDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { CheckCheckIcon, Clipboard, Cross, Pencil, Quote } from "lucide-react";
-import Button from "../../Multipurpose/Button/Index";
 import { MarddownClasses } from "@/lib/utils";
 const MarkdownRenderer = ({
   pending,
@@ -85,7 +84,10 @@ const MarkdownRenderer = ({
             left: tooltipPos.left,
           }}
         >
-          <Button icon={Quote} align="top" role="Ask AI" onClick={handleTooltip}></Button>
+          <button onClick={handleTooltip} className="bg-accent cursor-pointer px-4 p-2 rounded-lg flex items-center gap-2">
+            <Quote size={12}/>
+            <span>Ask ChatBot</span>
+          </button>
         </div>
       )}
       {/* Markdown Content */}
