@@ -95,7 +95,7 @@ export const graphqlAi_AssitanceApi = createApi({
         method: 'POST',
         body: JSON.stringify({
           query: `
-            query GetAiChatById($chatId: String!) {
+            query GetAiChatById($chatId: ID!) {
               getAiChatById(chatId: $chatId) {
                 id
                 name
@@ -173,7 +173,7 @@ export const graphqlAi_AssitanceApi = createApi({
         method: 'POST',
         body: JSON.stringify({
           query: `
-            mutation AppendMessage($chatId: String!, $message: AiMessageInput!) {
+            mutation AppendMessage($chatId: ID!, $message: AiMessageInput!) {
               appendMessage(chatId: $chatId, message: $message) {
                 id
                 Messages {
@@ -196,7 +196,7 @@ export const graphqlAi_AssitanceApi = createApi({
         method: 'POST',
         body: JSON.stringify({
           query: `
-            mutation DeleteChat($chatId: String!) {
+            mutation DeleteChat($chatId: ID!) {
               deleteChat(chatId: $chatId)
             }
           `,
