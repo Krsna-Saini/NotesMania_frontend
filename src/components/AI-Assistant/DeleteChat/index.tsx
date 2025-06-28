@@ -23,7 +23,7 @@ const ModalDeleteChat = ({ isOpen, onClose, id }: {
         setLoading(true); // start loading
         try {
             await deleteChat({ chatId: id, userId });
-            router.push('/');
+            router.push('/chat');
             onClose();
         } catch (error) {
             console.error("Failed to delete chat:", error);
