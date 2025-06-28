@@ -20,7 +20,7 @@ const ModalShareChat = ({ isOpen, onClose , id }:{
                         <span className='max-w-50 md:max-w-70 truncate'>https://chatgpt-gray-xi.vercel.app/share/{id}</span>
                         <div>
                             <Button onClick={()=>{
-                                navigator.clipboard.writeText(`https://chatgpt-gray-xi.vercel.app/share/${id}`)
+                                navigator.clipboard.writeText(`https://notes-mania-frontend.vercel.app/share/${id}`)
                                 setIsCopied(true)
                                 setTimeout(() => {
                                     setIsCopied(false)
