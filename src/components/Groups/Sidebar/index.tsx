@@ -35,7 +35,8 @@ import {
 } from "lucide-react";
 
 import { SideBarMenuitems } from "@/lib/utils";
-import { UserType, groupType } from "@/lib/utils";
+import { UserType , groupType } from "@/lib/utils";
+import { Group } from "@/state/Api/group/api";
 import { useSelector } from "react-redux";
 import { themeStatetype } from "@/state/Global";
 import {
@@ -45,6 +46,7 @@ import {
 } from "@/state/Api/group/api";
 import { toast } from "sonner";
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
+import { useGetGroupsByUserIDQuery } from "@/state/Api/group/api";
 
 type typeMember = {
   member: UserType;
@@ -54,13 +56,11 @@ type typeMember = {
 /*                          MAIN  SIDEBAR                            */
 /* ----------------------------------------------------------------- */
 const Sidebar = ({
-  GroupData,
   isOpen,
   setIsOpen,
   groupMembers,
   isMenuOpen,
 }: {
-  GroupData: groupType[];
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isMenuOpen?: boolean;
@@ -70,8 +70,10 @@ const Sidebar = ({
     (state: { global: themeStatetype }) => state.global.user
   );
 
-  /* If parent hasn’t delivered data yet, show skeletons */
-  const groupsLoading = !GroupData;
+  const { data:GroupData, isLoading:groupsLoading } = useGetGroupsByUserIDQuery({id:userData.id});
+ 
+  const groups = GroupData?.data?.getUser?.groups; 
+  console.log("GroupData", groups);
   const membersData = groupMembers.map((member) => {
     return {
       id: member.member.id,
@@ -186,9 +188,9 @@ const Sidebar = ({
                   ))}
                 </>
               ) : (
-                GroupData?.map((group) => (
-                  <CommandItem key={group.id} className="p-0">
-                    <GruopComponent group={group} />
+                groups?.map((group) => (
+                  <CommandItem key={group.group.id} className="p-0">
+                    <GruopComponent group={group.group} />
                   </CommandItem>
                 ))
               )}
@@ -204,10 +206,10 @@ export default Sidebar;
 /* ----------------------------------------------------------------- */
 /*                          GROUP CARD                               */
 /* ----------------------------------------------------------------- */
-const GruopComponent = ({ group }: { group: groupType }) => (
+const GruopComponent = ({ group }: { group: Group }) => (
   <div className="flex w-full overflow-hidden dark:hover:bg-accent hover:bg-gray-200 rounded-md">
     <div className="flex w-full items-center gap-3 mx-3 py-1 cursor-pointer">
-      <div className="w-[60px] h-[50px] flex items-center ">
+      <div className="min-w-[40px] h-[50px] flex items-center ">
         <Image
           width={500}
           height={500}
@@ -216,7 +218,7 @@ const GruopComponent = ({ group }: { group: groupType }) => (
           alt={group.name || "Profile Image"}
         />
       </div>
-      <Link href={`/groups/${group.id}`} className="w-full">
+      <Link href={`/groups/${group.id}`} className="w-full ">
         <div className="flex justify-between items-center">
           <h2 className="font-semibold text-lg max-w-40 line-clamp-1">
             {group.name}
@@ -224,7 +226,7 @@ const GruopComponent = ({ group }: { group: groupType }) => (
           <Time commentDate={new Date()} />
         </div>
         <p className="text-gray-400 text-sm -translate-y-1 line-clamp-1">
-          {group.description}
+          {group.description || "No description available"}
         </p>
       </Link>
     </div>
@@ -268,9 +270,9 @@ const CreateAndJoinGroupComponent = ({ userId }: { userId: string }) => {
   /* ---------------- hooks & state ---------------- */
   const [groupname, setGroupname] = useState("");
   const [groups, setGroups] = useState<groupType[]>([]);
-  const [searchLoading, setSearchLoading] = useState(false);     // ✅ NEW
-  const [createLoading, setCreateLoading] = useState(false);     // ✅ NEW
-  const [sendLoadingId, setSendLoadingId] = useState<string | null>(null); // ✅ NEW
+  const [searchLoading, setSearchLoading] = useState(false);    
+  const [createLoading, setCreateLoading] = useState(false);    
+  const [sendLoadingId, setSendLoadingId] = useState<string | null>(null); 
 
   const [searchGroups] = useSearchGroupsMutation();
   const [inviteRequest] = useInviteRequestMutation();

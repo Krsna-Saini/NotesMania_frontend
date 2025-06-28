@@ -31,7 +31,7 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
       transition={{ duration: 0.3 }}
-      ref={textRef} className='min-w-[200px] relative w-full  md:max-w-2xl lg:max-w-3xl md:min-w-[350px] rounded-3xl px-1 md:px-2  flex'>
+      ref={textRef} className='min-w-[250px] relative w-full  rounded-3xl px-1 md:px-2  flex'>
 
       {/* User and time detail */}
 
@@ -49,10 +49,10 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
           )
         }
       </div>
-      <div className='flex flex-col max-w-80 md:max-w-full mt-2'>
+      <div className='flex flex-col w-full mt-2'>
         <div>
           <div className={` ${userMessage ? "gap-2" : "justify-between"}  flex  w-full px-2 `}>
-            <p className='text-sm dark:text-white'>{userMessage ? "You ," : message.sender?.username}</p>
+            <p className='text-sm max-w-40 line-clamp-1 dark:text-white'>{userMessage ? "You ," : message.sender?.username}</p>
             <p className='text-sm'>
               <Time commentDate={message.createdAt} />
             </p>
@@ -76,7 +76,7 @@ const MessageComp = ({ message, userMessage, message_location }: { message: mess
             {
               message.content && (
                 <div className='p-2 md:px-4  dark:text-white'>
-                  <div className=" h-auto md:text-sm">
+                  <div className=" h-auto max-w-fit lg:w-xl xl:w-2xl md:text-base text-sm">
                     <FilterLinks content={message.content} />
                   </div>
                 </div>
@@ -138,14 +138,14 @@ const AudioComponent = ({ fileUrl }: { fileUrl: string, fileName: string }) => {
 const ImageComponent = ({ fileName, fileType, fileUrl, uploadedAt }: { fileUrl: string, uploadedAt: Date, fileType: string, fileName: string }) => {
   const [dowloading, setdowloading] = useState<boolean>(false)
   return (
-    <div className='relative max-w-74 md:max-w-full flex justify-between items-center'>
+    <div className='relative max-w-70 md:max-w-full flex justify-between items-center'>
       <motion.div
         className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
       >
         <div className='rounded-lg  '>
-          <img src={fileUrl} alt={fileName} className='size-14 min-w-14  object-cover rounded' />
+          <img src={fileUrl} alt={fileName} className='md:size-14 md:min-w-14 size-10 min-w-10 object-cover rounded' />
         </div>
-        <div className='flex flex-col justify-between h-full w-full ml-3 text-sm md:text-base'>
+        <div className='flex flex-col justify-between h-full w-full ml-1 md:ml-3 text-sm md:text-base'>
           <div className="flex justify-between w-full items-center gap-2 md:gap-4">
             <motion.p
               initial={{ opacity: 0 }}
@@ -170,7 +170,7 @@ const ImageComponent = ({ fileName, fileType, fileUrl, uploadedAt }: { fileUrl: 
               )}
             </button>
           </div>
-          <div className="flex text-sm flex-row items-center md:items-center w-full mt-2 justify-between text-neutral-600 dark:text-neutral-400">
+          <div className="flex text-sm flex-row items-center md:items-center w-full md:mt-2 justify-between text-neutral-600 dark:text-neutral-400">
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -197,15 +197,15 @@ const VideoComponent = ({ fileName, fileType, fileUrl, uploadedAt }: { fileUrl: 
         className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
       >
         <div className='rounded-lg  '>
-          <img src={fileUrl} alt={fileName} className='size-14 min-w-14  object-cover rounded' />
+          <img src={fileUrl} alt={fileName} className='md:size-14 md:min-w-14 size-10 min-w-10 object-cover rounded' />
         </div>
-        <div className='flex flex-col justify-between h-full w-full ml-3 text-sm md:text-base'>
+        <div className='flex flex-col justify-between h-full w-full ml-1 md:ml-3 text-sm md:text-base'>
           <div className="flex justify-between w-full items-center gap-2 md:gap-4">
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               layout
-              className=" text-neutral-700 dark:text-neutral-300 truncate max-w-35 md:max-w-xs"
+              className=" text-neutral-700 dark:text-neutral-300 truncate md:max-w-35 max-w-xs"
             >
               {fileName}
             </motion.p>
@@ -259,15 +259,15 @@ const DocumentComponent = ({ fileName, fileUrl, fileType , uploadedAt }: {
         className={"relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm"}
       >
         <div className='rounded-lg  '>
-          <img src={"/doc.svg"} alt={fileName} className='size-14 min-w-14  object-cover rounded' />
+          <img src={"/doc.svg"} alt={fileName} className='md:size-14 md:min-w-14 size-10 min-w-10 object-cover rounded' />
         </div>
-        <div className='flex flex-col justify-between h-full w-full ml-3 text-sm md:text-base'>
+        <div className='flex flex-col justify-between h-full w-full md:ml-3 text-sm md:text-base'>
           <div className="flex justify-between w-full items-center gap-2 md:gap-4">
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               layout
-              className=" text-neutral-700 dark:text-neutral-300 truncate max-w-35 md:max-w-xs"
+              className=" text-neutral-700 text-sm md:text-base dark:text-neutral-300 truncate max-w-35 md:max-w-xs"
             >
               {fileName}
             </motion.p>

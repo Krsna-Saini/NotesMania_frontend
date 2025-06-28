@@ -4,9 +4,9 @@ interface GetAttachments {
   data: {
     getAttachments: AttachmentType[]
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
 }
@@ -14,9 +14,9 @@ interface searchGroups {
   data: {
     searchGroups: groupType[]
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
 }
@@ -29,18 +29,37 @@ interface getChatById {
       messages: MessageType[]
     }
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
 }
-const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
+export interface Group {
+  id: string;
+  name: string;
+  description: string;
+  profilePicture: string | null;
+  updatedAt: string;
+}
+
+export interface UserGroup {
+  group: Group;
+}
+
+export interface GetUserResponse {
+  data: {
+    getUser: {
+      groups: UserGroup[];
+    };
+  };
+}
+const Backend_url = "http://localhost:4000/graphql"
 export const graphqlGroupApi = createApi({
   reducerPath: 'graphqlGroupApi',
   tagTypes: ['Group', 'Attachments'], // Add this line
   baseQuery: fetchBaseQuery({
-     baseUrl: `${Backend_url}/graphql`,
+    baseUrl: `${Backend_url}/graphql`,
     prepareHeaders: (headers) => {
       headers.set('Content-Type', 'application/json');
       return headers;
@@ -67,16 +86,27 @@ export const graphqlGroupApi = createApi({
       }),
       invalidatesTags: [{ type: 'Group', id: 'LIST' }],
     }),
-    getGroups: builder.query({
-      query: () => ({
-        url: '',
+    getGroupsByUserID: builder.query<GetUserResponse, { id: string }>({
+      query: ({ id }) => ({
+        url: "",
         method: 'POST',
         body: {
           query: `
-            query {
-              listGroups { id name description leader { id username email } createdAt }
-              }
-          `,
+                 query getUser($id: String!) {
+                   getUser(id: $id) {
+                     groups {
+                       group {
+                         id
+                         name
+                         description
+                         profilePicture
+                         updatedAt
+                       }
+                     }
+                   }
+                 }
+               `,
+          variables: { id }
         },
       }),
       providesTags: (result) =>
@@ -336,7 +366,7 @@ export const graphqlGroupApi = createApi({
 
 export const {
   useCreateGroupMutation,
-  useGetGroupsQuery,
+  useGetGroupsByUserIDQuery,
   useGetGroupByIdQuery,
   useSendMessageMutation,
   useGetAttachmentsQuery,

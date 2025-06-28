@@ -102,8 +102,8 @@ const ChatNavbar = ({ refetchLoading, typingUsers, GroupInfo, isMenuOpen, isFile
         <DropdownMenuTrigger>
           <div className="flex items-center gap-1 sm:gap-3 justify-between">
             <Image src={'/image2.jpg'} alt="profile image" width={50} height={50} className="size-12 rounded-full" />
-            <div className="leading-4 dark:text-white">
-              <h1 className='text-sm md:text-lg'>{GroupInfo?.name}</h1>
+            <div className="leading-4 flex flex-col  dark:text-white">
+              <h1 className='text-sm md:text-lg text-start'>{GroupInfo?.name}</h1>
               <div className="flex text-pink-400 text-[0.7rem]">
                 <span>{GroupInfo.members.length} members</span>
                 {

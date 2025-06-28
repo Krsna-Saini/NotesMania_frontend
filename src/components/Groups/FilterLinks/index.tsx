@@ -13,7 +13,7 @@ const FilterLinks = ({ content }: { content: string }) => {
   const escapedContent = escapeContent(content);
 
   return (
-    <div className="flex w-64 break-words min-w-full md:w-84 flex-wrap">
+    <div className="flex w-64 break-words lg:w-full lg:max-w-fit md:w-84 flex-wrap">
       {escapedContent.split(" ").map((item, index) => {
         if (urlRegex.test(item)) {
           return (
@@ -22,7 +22,7 @@ const FilterLinks = ({ content }: { content: string }) => {
               rel="noopener noreferrer"
               key={index}
               href={item}
-              className="text-blue-500 inline-block"
+              className="text-blue-500 inline-block w-fit max-w-full break-words"
               dangerouslySetInnerHTML={{ __html: item }}
             />
           );

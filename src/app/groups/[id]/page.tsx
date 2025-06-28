@@ -10,7 +10,7 @@ import { TypingUserSubscription } from "@/state/wsApi";
 import Sidebar from "@/components/Groups/Sidebar";
 import FileSidebar from "@/components/Groups/fileSidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useGetGroupByIdQuery, useGetGroupsQuery } from "@/state/Api/group/api";
+import { useGetGroupByIdQuery} from "@/state/Api/group/api";
 import { Skeleton } from "@/components/ui/skeleton";
 const GroupDetail = () => {
   const { id } = useParams();
@@ -20,9 +20,6 @@ const GroupDetail = () => {
   const GroupInfo = data?.data.getGroup
 
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
-
-  const { data: groupsData } = useGetGroupsQuery({});
-  const groups = groupsData?.data?.listGroups;
 
   const [isChatOpen, setIsChatOpen] = useState(true);
   const [isFileOpen, setIsFileOpen] = useState(false);
@@ -60,7 +57,7 @@ const GroupDetail = () => {
     return (
       <div className="h-full w-screen flex absolute top-0  overflow-hidden bg-white dark:bg-black">
         <div className="h-full flex w-fit">
-          <Sidebar groupMembers={[]} isMenuOpen={true} GroupData={groups} isOpen={isChatOpen} setIsOpen={setIsChatOpen} />
+          <Sidebar groupMembers={[]} isMenuOpen={true}  isOpen={isChatOpen} setIsOpen={setIsChatOpen} />
         </div>
         <div className="bg-[url('/chatbackground.jpg')] invert dark:invert-0 bg-center w-full p-2">
 
@@ -71,7 +68,7 @@ const GroupDetail = () => {
   return (
     <div className="h-full w-screen flex absolute top-0  bg-white dark:bg-neutral-900">
       <div className="h-full flex w-fill">
-        <Sidebar groupMembers={GroupInfo?.members || []} isMenuOpen={isMenuOpen} GroupData={groups} isOpen={isChatOpen} setIsOpen={openChat} />
+        <Sidebar groupMembers={GroupInfo?.members || []} isMenuOpen={isMenuOpen} isOpen={isChatOpen} setIsOpen={openChat} />
       </div>
 
       <div className="w-full py-2 ml-1 bg-white dark:bg-neutral-900"> {
