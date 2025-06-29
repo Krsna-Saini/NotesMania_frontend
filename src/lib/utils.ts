@@ -50,7 +50,7 @@ export const SideBarMenuitems = [
     },
     {
         title: "Groups",
-        url: "/groups",
+        url: "/groups/_auto",
         icon: Group,
     },
     {
