@@ -142,7 +142,7 @@ export default MessageComp;
 
 const AudioComponent = ({ fileUrl }: { fileUrl: string; fileName: string }) => (
   <div className='relative flex p-2 justify-between items-center rounded-lg'>
-    <div className='w-full max-w-2xl px-3 py-2 rounded-xl bg-accent-foreground dark:accent shadow flex items-center gap-3'>
+    <div className='w-full max-w-2xl px-3 py-2 rounded-xl dark:bg-accent-foreground bg-accent shadow flex items-center gap-3'>
       <audio
         controls
         src={fileUrl}
@@ -247,7 +247,7 @@ const AttachmentCard = ({
   dowloading: boolean;
   setdowloading: React.Dispatch<React.SetStateAction<boolean>>;
 }) => (
-  <div className='relative flex justify-between items-center'>
+  <div className='relative flex max-w-lg justify-between items-center'>
     <motion.div className='relative overflow-hidden z-40 bg-white dark:bg-neutral-900 flex items-center justify-start h-fit md:h-24 p-2 md:p-4 md:pr-10 w-full mx-auto rounded-md shadow-sm'>
       <img src={previewUrl} alt={fileName} className='md:size-14 md:min-w-14 size-10 min-w-10 object-cover rounded' />
       <div className='flex flex-col justify-between h-full w-full ml-1 md:ml-3 text-sm md:text-base'>
@@ -257,7 +257,7 @@ const AttachmentCard = ({
           </motion.p>
           <button
             onClick={() => handleDownload({ fileName, fileUrl, fileType, setdowloading })}
-            className='rounded-lg px-2 py-1 w-fit shrink-0 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-white shadow-input'
+            className='rounded-lg px-2 py-1 w-fit shrink-0 hover:scale-105 cursor-pointer text-sm text-neutral-600 bg-accent dark:bg-neutral-800 dark:text-white shadow-input'
           >
             {dowloading ? <Loader2 className='animate-spin w-4 h-4' /> : 'Download'}
           </button>
