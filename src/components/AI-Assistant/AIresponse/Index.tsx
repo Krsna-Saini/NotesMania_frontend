@@ -71,10 +71,12 @@ const MarkdownRenderer = ({
     if(!setSelectedTextForQuery)return;
     setSelectedTextForQuery(selectedText);
     setTooltipPos(null);
+    window.getSelection()?.removeAllRanges(); 
   };
 
   return (
     <div ref={wrapperRef} className="relative">
+
       {/* ToolTip For Selected Text */}
       {tooltipPos && setSelectedTextForQuery && (
         <div
@@ -84,12 +86,13 @@ const MarkdownRenderer = ({
             left: tooltipPos.left,
           }}
         >
-          <button onClick={handleTooltip} className="bg-accent cursor-pointer px-4 p-2 rounded-lg flex items-center gap-2">
+          <button onClick={handleTooltip} className="dar:bg-accent bg-accent-foreground  cursor-pointer px-4 p-2 rounded-lg flex items-center gap-2">
             <Quote size={12}/>
             <span>Ask ChatBot</span>
           </button>
         </div>
       )}
+
       {/* Markdown Content */}
       <div  className={MarddownClasses}>
         <ReactMarkdown
@@ -214,7 +217,9 @@ const CodeComponent = ({ codeString, setSelectedTextForQuery, language, props }:
         </div>
       </div>
 
+
       {/* Code block (SyntaxHighlighter) */}
+
       <div className="relative overflow-auto max-h-[70vh] pt-6 bg-[#2b2b2b]">
         <SyntaxHighlighter
           language={language}

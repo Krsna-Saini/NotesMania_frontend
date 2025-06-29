@@ -26,17 +26,19 @@ const Chat = () => {
   const [animateInputToBottom, setAnimateInputToBottom] = useState(false);
   const [triggerGetChatById] = useLazyGetAiChatByIdQuery();
   const [fetchingMessages, setFetchingMessages] = useState<boolean>(false)
-
+  const [isError, setIsError] = useState<boolean>(false);
   useEffect(() => {
     const timeout = setTimeout(() => {
       setAnimateInputToBottom(true);
     }, 100);
     document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
-    if(!chatId || chatId===newChatId)return
+    if (!chatId || chatId === newChatId) return
 
     const fetchData = async () => {
       setFetchingMessages(true)
       const { data } = await triggerGetChatById({ chatId });
+      setIsError(data?.errors ? true : false);
+      console.log("data", data);
       dispatch(setMessages(data?.data?.getAiChatById?.Messages || []));
       setFetchingMessages(false)
     };
@@ -44,9 +46,9 @@ const Chat = () => {
     fetchData();
 
     document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
-    
+
     return () => clearTimeout(timeout);
-  }, [chatId, triggerGetChatById,newChatId, dispatch]);
+  }, [chatId, triggerGetChatById, newChatId, dispatch]);
 
 
   // Memoized state setter
@@ -91,7 +93,13 @@ const Chat = () => {
     });
   }
     , [chatId, appendMessage]);
-
+  if (isError) {
+    return (
+      <div className="h-[100vh] flex items-center justify-center">
+        <p className="text-red-500">Error fetching messages. Please try again later.</p>
+      </div>
+    );
+  }
   return (
     <div className="h-[100vh] overflow-hidden absolute top-0 w-full dark:bg-neutral-900 bg-white dark:text-white">
       {/* Header */}

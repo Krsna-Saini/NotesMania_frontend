@@ -28,7 +28,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDispatch, useSelector } from "react-redux"
 import { setMessages, themeStatetype } from "@/state/Global"
-
+import { SideBarMenuitems } from "@/lib/utils"
 const AppSidebar = ({ setIsOpen, isOpen }: {
     setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
     isOpen: boolean
@@ -44,9 +44,9 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
     const [newName, setNewName] = useState<string>("")
     const [EditingId, setIsEditing] = useState<string>("")
 
-    const { data: Response,error, refetch, isLoading } = useGetAiHistoryByUserQuery({ userId: userId || "" })
+    const { data: Response, error, refetch, isLoading } = useGetAiHistoryByUserQuery({ userId: userId || "" })
     const ChatData = Response?.data?.getAiHistoryByUser || [];
-     console.log(error)
+    console.log(error)
     const HandleClick = async (chatId: string) => {
         dispatch(setMessages([]))
         router.push(`/chat/${chatId}`);
@@ -77,7 +77,7 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
                 <Command>
                     <SidebarContent>
                         <SidebarGroup>
-                            <div className={`flex w-full p-2 justify-between md:${!open && "hidden"}`}>
+                            <div className="flex w-full p-2 justify-between" >
                                 <Button role="Create New chat" align="right">
                                     <NewChatIcon func={() => {
                                         setIsOpen(true)
@@ -87,11 +87,35 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
                                     <SidebarIcon func={toggleSidebar} className="size-9 flex items-center justify-center dark:hover:bg-gray-700 hover:bg-gray-200 rounded-lg cursor-pointer" />
                                 </Button>
                             </div>
-                            <div className={`flex w-full mb-2 justify-between md:${!open && "hidden"}`}>
-                                <CommandInput placeholder="Type a command or search..." />
+                            <div className="flex w-full mb-2 justify-between">
+                                <CommandInput className="text-black" placeholder="Type a command or search..." />
                             </div>
                         </SidebarGroup>
                         <SidebarGroup>
+                            <CommandList>
+                                <SidebarGroupContent >
+                                    <SidebarMenu >
+                                        <CommandGroup className=" p-0" heading="Menu Items">
+                                            {SideBarMenuitems.map((item) => (
+                                                <div key={item.title}>
+                                                    <CommandItem className="p-0 hover:bg-accent cursor-pointer">
+                                                        <SidebarMenuItem className="flex items-center w-full justify-between" >
+                                                            <SidebarMenuButton asChild>
+                                                                <div onClick={() =>{
+                                                                    router.push(item.url)
+                                                                }} className="curseur-pointer">
+                                                                    <item.icon/>
+                                                                    <span >{item.title}</span>
+                                                                </div>
+                                                            </SidebarMenuButton>
+                                                        </SidebarMenuItem>
+                                                    </CommandItem>
+                                                </div>
+                                            ))}
+                                        </CommandGroup>
+                                    </SidebarMenu>
+                                </SidebarGroupContent>
+                            </CommandList>
                             <CommandList>
                                 {
                                     ChatData.length !== 0 && <CommandEmpty>No results found.</CommandEmpty>
