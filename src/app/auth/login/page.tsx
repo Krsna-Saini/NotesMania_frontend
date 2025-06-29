@@ -3,10 +3,11 @@ import { setIsAuthenticated, setUser } from '@/state/Global'
 import { Lock, Mail } from 'lucide-react'
 import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { UserType } from '@/lib/utils'
+import { cn, UserType } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { useLoginMutation } from '@/state/Api/user/api'
 import { toast } from 'sonner'
+import { Button } from "@/components/ui/stateful-button";
 
 type LoginResponse = {
   data: {
@@ -15,37 +16,51 @@ type LoginResponse = {
 }
 
 const Login = () => {
+
   const [email, setEmail] = useState<string>('krishnasaini27169@gmail.com')
   const [password, setPassword] = useState<string>('kinnu005w')
-  const [Login] = useLoginMutation()
-  const dispatch = useDispatch()
   const [loading, setLoading] = useState<boolean>(false)
   const router = useRouter()
 
+  const [Login] = useLoginMutation()
+  const dispatch = useDispatch()
+
+  // function to handle login
   const handleLogin = (e: React.FormEvent) => {
+
     e.preventDefault()
     setLoading(true)
+
+    // checking Edge cases
     if (!email || !password) {
-      console.log('Email and password are required')
+      toast.info('Email and password are required')
       setLoading(false)
       return
     }
 
+    // api call for login
     Login({ email, password })
       .unwrap()
       .then((response: LoginResponse) => {
         if (response.data) {
+
           const user = response.data.authenticateUser
+
+          // saving userInformation 
           dispatch(setUser({ ...user, createdAt: user.createdAt.toString() }))
           dispatch(setIsAuthenticated(true))
+
+          toast.success("login sucessfully")
           router.push('/')
-          toast("login successfully")
         }
-        else{
+        else {
+          // Error Message
           toast.error("Either email or password is not correct")
+
         }
       })
       .catch((error) => {
+        toast.error("Some error has occured!")
         console.error('Login failed:', error)
       })
       .finally(() => setLoading(false))
@@ -66,6 +81,8 @@ const Login = () => {
         <div className="w-full md:w-1/2 p-10 flex flex-col justify-center text-black bg-gray-50">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">User Login</h2>
           <form className="space-y-6" onSubmit={handleLogin}>
+
+            {/* mail input section */}
             <div className="relative">
               <Mail className="absolute top-3 left-3 text-gray-400" />
               <input
@@ -78,6 +95,7 @@ const Login = () => {
               />
             </div>
 
+            {/* password input section */}
             <div className="relative">
               <Lock className="absolute top-3 left-3 text-gray-400" />
               <input
@@ -90,36 +108,36 @@ const Login = () => {
               />
             </div>
 
+            {/* forget password functionality*/}
             <div className='text-right'>
               <a href='#' className='text-pink-600 hover:underline text-sm'>Forgot Password?</a>
             </div>
 
-            <button
-              disabled={loading}
+            {/* submit button */}
+            <Button
+              disabled={loading || !email || !password}
               type='submit'
-              className='w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white py-2 rounded-lg hover:from-purple-700 hover:to-pink-600 transition duration-300 flex items-center justify-center'
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                  </svg>
-                  Loading...
-                </>
-              ) : (
-                'Login'
+              className={cn(
+                'mx-auto bg-gradient-to-r hover:border-purple-50 from-purple-600 to-pink-500 text-white rounded-lg hover:from-purple-700 hover:to-pink-600',
+                (loading || !email || !password) && 'opacity-50 cursor-not-allowed'
               )}
-            </button>
+            >
+              login
+            </Button>
+
+
           </form>
 
+          {/* Register Navigator */}
           <p className='mt-6 text-center text-gray-500'>
             Don&apos;t have an account?{' '}
-            <button onClick={()=>{
+
+            <button onClick={() => {
               router.push('/auth/signup')
             }} className='text-pink-600 hover:underline cursor-pointer'>Sign Up
             </button>
           </p>
+
         </div>
       </div>
     </div>

@@ -52,11 +52,10 @@ export const sendMessage = async ({
   const prompt = selectedTextForQuery.trim()
     ? `I am going to give you a statement or paragraph, and based on that, I'm going to ask a query. The paragraph is *${selectedTextForQuery}* and the query is *${inputText}*`
     : inputText;
-  const InstructedText=AiInstructor+prompt;
+  const InstructedText = AiInstructor + prompt;
+  // saving user message
+  await appendMessage({ chatId, message: userMessage });
   try {
-    // saving user message
-    await appendMessage({ chatId, message: userMessage });
-
     // —— REPLACED API CALL & STREAMING LOGIC STARTS HERE ——
     const res = await fetch(`https://notes-mania-frontend.vercel.app/api/grok`, {
       method: "POST",
@@ -98,6 +97,7 @@ export const sendMessage = async ({
     if (!accumulatedContent.trim()) {
       dispatch(
         updateLastMessage({
+          role: "assistant",
           content: "An error occurred while getting response",
           pending: false,
           error: true,
@@ -123,8 +123,9 @@ export const sendMessage = async ({
     console.error("Error sending message:", error);
     dispatch(setNewChatId(""));
     dispatch(
-      updateLastMessage({
-        content: "⚠️ An error occurred while getting response.",
+      addMessage({
+        role: "assistant",
+        content: "An error occurred while getting response.",
         pending: false,
         error: true,
       })

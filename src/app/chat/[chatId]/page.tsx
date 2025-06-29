@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import InputMessage from "@/components/AI-Assistant/InputText/Index";
 import AppSidebar from "@/components/AI-Assistant/Sidebar/Index";
@@ -11,88 +12,112 @@ import { useSelector, useDispatch } from "react-redux";
 import { setMessages } from "@/state/Global";
 import { RootState } from "@/state/store";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAppendMessageMutation, useLazyGetAiChatByIdQuery } from "@/state/Api/ai-assistant/api";
+import {
+  useAppendMessageMutation,
+  useLazyGetAiChatByIdQuery,
+} from "@/state/Api/ai-assistant/api";
+
 const Chat = () => {
+  // Mutation to append messages to existing chat
   const [appendMessage] = useAppendMessageMutation();
+
+  // Global Redux state selectors
   const messages = useSelector((state: RootState) => state.global.messages);
   const newChatId = useSelector((state: RootState) => state.global.newChatId);
-  const dispatch = useDispatch()
-  const { chatId }: { chatId: string } = useParams()
-  const { toggleSidebar } = useSidebar()
+  const dispatch = useDispatch();
+
+  // Get current chat ID from URL params
+  const { chatId }: { chatId: string } = useParams();
+
+  // Sidebar context and local state
+  const { toggleSidebar } = useSidebar();
   const [isOpen, setIsOpen] = useState(false);
-  const inputRef = useRef<{ setValue: (val: string) => void, getValue: () => string, clear: () => void }>(null);
+
+  // Ref to control the input component
+  const inputRef = useRef<{
+    setValue: (val: string) => void;
+    getValue: () => string;
+    clear: () => void;
+  }>(null);
+
+  // UI and control states
   const [loading] = useState<boolean>(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [animateInputToBottom, setAnimateInputToBottom] = useState(false);
   const [triggerGetChatById] = useLazyGetAiChatByIdQuery();
-  const [fetchingMessages, setFetchingMessages] = useState<boolean>(false)
+  const [fetchingMessages, setFetchingMessages] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
+
+  // Effect: Fetch chat messages when chatId changes
   useEffect(() => {
     const timeout = setTimeout(() => {
       setAnimateInputToBottom(true);
     }, 100);
+
+    // Scroll input into view smoothly
     document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
-    if (!chatId || chatId === newChatId) return
+
+    if (!chatId || chatId === newChatId) return;
 
     const fetchData = async () => {
-      setFetchingMessages(true)
+      setFetchingMessages(true);
       const { data } = await triggerGetChatById({ chatId });
-      setIsError(data?.errors ? true : false);
-      console.log("data", data);
+
+      setIsError(!!data?.errors);
       dispatch(setMessages(data?.data?.getAiChatById?.Messages || []));
-      setFetchingMessages(false)
+      setFetchingMessages(false);
     };
 
     fetchData();
 
-    document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
-
     return () => clearTimeout(timeout);
   }, [chatId, triggerGetChatById, newChatId, dispatch]);
 
-
-  // Memoized state setter
-  const [selectedTextForQuery, _setSelectedTextForQuery] = useState('');
+  // Memoized selected text state for follow-up queries
+  const [selectedTextForQuery, _setSelectedTextForQuery] = useState("");
   const setSelectedTextForQuery = useCallback((text: string) => {
     _setSelectedTextForQuery(text);
   }, []);
 
+  // Copy message content to clipboard with feedback
   const handleCopy = useCallback((content: string, index: number) => {
-    navigator.clipboard.writeText(content)
-      .then(() => {
-        setCopiedIndex(index);
-        setTimeout(() => setCopiedIndex(null), 1500);
+    navigator.clipboard.writeText(content).then(() => {
+      setCopiedIndex(index);
+      setTimeout(() => setCopiedIndex(null), 1500);
+    });
+  }, []);
+
+  // Send a new user message to AI
+  const sendMessageToAi = useCallback(
+    (InputMessage: string) => {
+      if (chatId.trim() === "") return;
+
+      sendMessage({
+        selectedTextForQuery,
+        inputText: InputMessage,
+        chatId,
+        appendMessage,
       });
-  }, []);
+    },
+    [selectedTextForQuery, chatId, appendMessage]
+  );
 
-  const handleEdit = useCallback((content: string) => {
-    if (inputRef.current) {
-      inputRef.current?.clear();
-      inputRef.current?.setValue(content);
-    }
-  }, []);
+  // Send an edited message along with selected context
+  const sendEditedMessageToAi = useCallback(
+    (InputMessage: string, selectedText: string) => {
+      if (chatId.trim() === "") return;
 
-  const sendMessageToAi = useCallback((InputMessage: string) => {
-    if (chatId.trim() === "") return;
-    sendMessage({
-      selectedTextForQuery,
-      inputText: InputMessage,
-      chatId,
-      appendMessage
-    });
-  }, [selectedTextForQuery, chatId, appendMessage]);
+      sendMessage({
+        selectedTextForQuery: selectedText,
+        inputText: InputMessage,
+        chatId,
+        appendMessage,
+      });
+    },
+    [chatId, appendMessage]
+  );
 
-
-  const sendEdditedMessageToAi = useCallback((InputMessage: string, selectedText: string) => {
-    if (chatId.trim() === "") return;
-    sendMessage({
-      selectedTextForQuery: selectedText,
-      inputText: InputMessage,
-      chatId,
-      appendMessage
-    });
-  }
-    , [chatId, appendMessage]);
+  // Fallback UI in case of error fetching chat data
   if (isError) {
     return (
       <div className="h-[100vh] flex items-center justify-center">
@@ -100,9 +125,10 @@ const Chat = () => {
       </div>
     );
   }
+
   return (
     <div className="h-[100vh] overflow-hidden absolute top-0 w-full dark:bg-neutral-900 bg-white dark:text-white">
-      {/* Header */}
+      {/* Header with sidebar control and chat session info */}
       <AIHeader
         id={chatId}
         open={isOpen}
@@ -110,31 +136,34 @@ const Chat = () => {
         toggleSidebar={toggleSidebar}
       />
 
-      {/* Sidebar */}
+      {/* Sidebar for chat history and navigation */}
       <AppSidebar isOpen={isOpen} setIsOpen={setIsOpen} />
 
-      {/* loading messages */}
-      {
-        fetchingMessages && messages?.length === 0 && (
-          <div className="absolute top-40 w-screen h-4/5 flex gap-10 flex-col md:px-30">
-            <Skeleton className="w-1/2 h-1/9  translate-x-full" />
-            <Skeleton className="w-4/5 h-4/6  mr-1/2" />
-          </div>
-        )
-      }
-      {/* Chat Messages */}
+      {/* Skeleton loading state when fetching messages */}
+      {fetchingMessages && messages.length === 0 && (
+        <div className="absolute top-40 w-screen h-4/5 flex gap-10 flex-col md:px-30">
+          <Skeleton className="w-1/2 h-1/9 translate-x-full" />
+          <Skeleton className="w-4/5 h-4/6 mr-1/2" />
+        </div>
+      )}
+
+      {/* Chat message history display */}
       <AiMessages
-        sendMessage={sendEdditedMessageToAi}
+        sendMessage={sendEditedMessageToAi}
         setSelectedTextForQuery={setSelectedTextForQuery}
         loading={loading}
         handleCopy={handleCopy}
-        handleEdit={handleEdit}
         copiedIndex={copiedIndex}
         chatId={chatId}
         messages={messages}
       />
-      {/* Input Message */}
-      <div className={`${animateInputToBottom ? "-bottom-14" : "bottom-1/3"} transition-all duration-700 md:px-4 bg-transparent px-2 flex flex-col-reverse gap-1  items-center justify-center absolute w-full dark:text-white z-10`}>
+
+      {/* Input message component pinned at bottom */}
+      <div
+        className={`${
+          animateInputToBottom ? "-bottom-14" : "bottom-1/3"
+        } transition-all duration-700 md:px-4 bg-transparent px-2 flex flex-col-reverse gap-1 items-center justify-center absolute w-full dark:text-white z-10`}
+      >
         <InputMessage
           chatStarted={chatId !== ""}
           selectedTextForQuery={selectedTextForQuery}

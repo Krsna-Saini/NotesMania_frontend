@@ -22,11 +22,13 @@ const AboutPage = () => {
   return (
     <div className="max-w-6xl mx-auto px-6 py-12 space-y-10 ">
       <Card className="bg-accent/40 shadow-xl border-muted">
+
         <CardHeader>
           <CardTitle className="text-3xl font-bold text-primary">
             About Notes Mania
           </CardTitle>
         </CardHeader>
+
         <CardContent className="space-y-4 text-muted-foreground text-base leading-relaxed">
           <p>
             <span className="font-semibold text-foreground">Notes Mania</span> is a productivity-focused
@@ -61,12 +63,18 @@ const AboutPage = () => {
             ))}
           </div>
         </CardContent>
+
       </Card>
 
+
       <Card className="bg-accent/30 border-muted shadow-lg">
+
         <CardHeader>
-          <CardTitle className="text-2xl font-semibold">Meet the Creator</CardTitle>
+          <CardTitle className="text-2xl font-semibold">
+            Meet the Creator
+          </CardTitle>
         </CardHeader>
+
         <CardContent className="text-muted-foreground space-y-3">
           <p>
             I&apos;m <span className="font-semibold text-foreground">Krishna Saini</span>, an engineering student at IIT BHU and a self-taught full-stack web developer. I created Notes Mania to bring clarity, structure, and collaboration into students’ lives.
@@ -90,6 +98,7 @@ const AboutPage = () => {
             </Button>
           </div>
         </CardContent>
+
       </Card>
       <Card className="bg-accent/20 border-muted shadow-lg">
         <CardHeader>
@@ -118,7 +127,6 @@ const AboutPage = () => {
           </div>
         </CardContent>
       </Card>
-
 
       <Separator />
 
