@@ -19,11 +19,11 @@ const GroupDetail = () => {
   const { id } = useParams()
 
   // Fetch group data using the group ID
-  const { data, isLoading, isError, isFetching, refetch } = useGetGroupByIdQuery(id, {
+  const { data, isLoading,error, isError, isFetching, refetch } = useGetGroupByIdQuery(id, {
     skip: !id, // Skip query if no valid ID
   })
   const GroupInfo = data?.data.getGroup
-
+  console.log(error)
   // Get current logged-in user
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
 
@@ -64,8 +64,7 @@ const GroupDetail = () => {
     setTypingUsers(typingUser)
   }
 
-  // Handle invalid or error case
-  if (isError) return <div>Error</div>
+
 
   // Show a default screen when creating a new group (e.g., "_auto" route)
   if (id === "_auto") {
@@ -78,7 +77,9 @@ const GroupDetail = () => {
       </div>
     )
   }
-
+  // Handle invalid or error case
+  if (isError) return <div>Error</div>
+  
   return (
     <div className="h-full w-screen flex absolute top-0 bg-white dark:bg-neutral-900">
       {/* Sidebar with group members */}

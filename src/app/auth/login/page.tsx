@@ -26,7 +26,7 @@ const Login = () => {
   const dispatch = useDispatch()
 
   // function to handle login
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async(e: React.FormEvent) => {
 
     e.preventDefault()
     setLoading(true)
@@ -37,7 +37,11 @@ const Login = () => {
       setLoading(false)
       return
     }
-
+     await new Promise(resolve=>{
+      setTimeout(() => {
+        resolve("done working")
+      }, 4000);
+     })
     // api call for login
     Login({ email, password })
       .unwrap()
@@ -80,7 +84,7 @@ const Login = () => {
         {/* Login form */}
         <div className="w-full md:w-1/2 p-10 flex flex-col justify-center text-black bg-gray-50">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">User Login</h2>
-          <form className="space-y-6" onSubmit={handleLogin}>
+          <div className="space-y-6">
 
             {/* mail input section */}
             <div className="relative">
@@ -115,8 +119,8 @@ const Login = () => {
 
             {/* submit button */}
             <Button
+              onClick={handleLogin}
               disabled={loading || !email || !password}
-              type='submit'
               className={cn(
                 'mx-auto bg-gradient-to-r hover:border-purple-50 from-purple-600 to-pink-500 text-white rounded-lg hover:from-purple-700 hover:to-pink-600',
                 (loading || !email || !password) && 'opacity-50 cursor-not-allowed'
@@ -126,7 +130,7 @@ const Login = () => {
             </Button>
 
 
-          </form>
+          </div>
 
           {/* Register Navigator */}
           <p className='mt-6 text-center text-gray-500'>

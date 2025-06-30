@@ -77,7 +77,7 @@ const Signup = () => {
         <div className="w-full md:w-1/2 p-10 flex flex-col text-black justify-center bg-gray-50">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">User Signup</h2>
 
-          <form className="space-y-6" onSubmit={handleRegister}>
+          <div className="space-y-6">
             {/* Username input */}
             <div className="relative">
               <User className="absolute top-3 left-3 text-gray-400" />
@@ -120,12 +120,12 @@ const Signup = () => {
             {/* Submit button */}
             <Button
               disabled={loading}
-              type='submit'
+              onClick={handleRegister}
               className='mx-auto bg-gradient-to-r from-purple-600 to-pink-500 text-white hover:from-purple-700 hover:to-pink-600'
             >
               {loading ? 'Registering...' : 'Register'}
             </Button>
-          </form>
+          </div>
 
           {/* Navigation to login page */}
           <p className='mt-6 text-center text-gray-500'>

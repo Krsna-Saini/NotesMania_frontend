@@ -5,7 +5,9 @@ import { NextRequest } from 'next/server';
 export async function POST(req: NextRequest) {
   try {
     const { text } = await req.json();
-
+    if(!text)return new Response(JSON.stringify({
+      error:"the message is empty"
+    }))
     const result =  streamText({
       model: 'xai/grok-3',
       prompt: text,

@@ -7,6 +7,7 @@ import { motion,useAnimate } from "motion/react";
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
   children: React.ReactNode;
+  onClick?:(event: React.MouseEvent<HTMLButtonElement>)=>void | Promise<void>
 }
 
 export const Button = ({ className, children, ...props }: ButtonProps) => {
@@ -14,7 +15,7 @@ export const Button = ({ className, children, ...props }: ButtonProps) => {
 
   const animateLoading = async () => {
     await animate(
-      ".loader",
+      ".Loader",
       {
         width: "20px",
         scale: 1,
@@ -28,7 +29,7 @@ export const Button = ({ className, children, ...props }: ButtonProps) => {
 
   const animateSuccess = async () => {
     await animate(
-      ".loader",
+      ".Loader",
       {
         width: "0px",
         scale: 0,
@@ -66,7 +67,10 @@ export const Button = ({ className, children, ...props }: ButtonProps) => {
 
   const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
     await animateLoading();
-    await props.onClick?.(event);
+    const result= props.onClick?.(event);
+    if(result instanceof Promise){
+      await result;
+    }
     await animateSuccess();
   };
 
@@ -130,7 +134,7 @@ const Loader = () => {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="loader text-white"
+      className="Loader text-white"
     >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
       <path d="M12 3a9 9 0 1 0 9 9" />

@@ -314,6 +314,7 @@ const MembersComponent = ({
       .then((data) => {
         if (data.errors) {
           toast.error(data?.errors[0].message || "there is some error")
+          console.log(data)
         }
         else {
           toast.success("Member removed sucessfully")
@@ -385,7 +386,7 @@ const MembersComponent = ({
                         <button
                           onClick={() =>
                             handleRemoveMember({
-                              userId: member.member.id,
+                              userId: member.member.id.toString(),
                               status: member.status,
                             })
                           }
