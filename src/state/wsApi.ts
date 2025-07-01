@@ -18,6 +18,7 @@ export const MESSAGE_SUBSCRIPTION = gql`
         _id
         id
         username
+        profileImageUrl
       }
     }
   }
