@@ -181,7 +181,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
               return (
                 <div
                   key={msg._id || msg.id}
-                  className={`flex w-full px-2 md:px-4 ${msg.sender?._id === userId ? "justify-end" : "justify-start ml-3 md:ml-10"}`}
+                  className={`flex w-full px-4 ${msg.sender?._id === userId ? "justify-end" : "justify-start ml-3 md:ml-10"}`}
                 >
                   <div className="w-fit">
                     <MessageComp
