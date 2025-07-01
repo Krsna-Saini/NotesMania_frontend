@@ -20,13 +20,11 @@ interface searchGroups {
     }
   ]
 }
-interface MessageType {
-  message: messageType;
-};
 interface getChatById {
   data: {
-    getGroup: {
-      messages: MessageType[]
+    listMessages: {
+      messages: messageType[]
+      hasMore:boolean
     }
   }
   errors?: [
@@ -54,7 +52,14 @@ export interface GetUserResponse {
     };
   };
 }
+export interface GetGroupDataById {
+  data: {
+    getGroup: groupType
+  };
+}
+
 const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+
 export const graphqlGroupApi = createApi({
   reducerPath: 'graphqlGroupApi',
   tagTypes: ['Group', 'Attachments'], // Add this line
@@ -92,7 +97,7 @@ export const graphqlGroupApi = createApi({
         method: 'POST',
         body: {
           query: `
-                 query getUser($id: String!) {
+                query getUser($id: String!) {
                    getUser(id: $id) {
                      groups {
                        group {
@@ -114,8 +119,8 @@ export const graphqlGroupApi = createApi({
           ? [{ type: 'Group', id: 'LIST' }]
           : [],
     }),
-    getGroupById: builder.query({
-      query: (groupId) => ({
+    getGroupById: builder.query<GetGroupDataById,{groupId:string}>({
+      query: ({groupId}) => ({
         url: '',
         method: 'POST',
         body: {
@@ -293,29 +298,42 @@ export const graphqlGroupApi = createApi({
         },
       }),
     }),
-    getMessagesById: builder.query<getChatById, { groupId: string }>({
-      query: ({ groupId }) => ({
-        url: '',
-        method: 'POST',
-        body: {
-          query: `
-        query {
-          getGroup(groupId: "${groupId}") {
-            messages {
-              message {
-                content
-                createdAt
-                type
-                attachments { fileUrl fileName fileType uploadedAt}
-                sender { id username email profileImageUrl }
+   getMessagesById: builder.query<getChatById, { groupId: string; cursor?: string; limit?: number }>({
+      query: ({ groupId, cursor, limit = 20 }) => {
+        const cursorPart = cursor ? `cursor: "${cursor}",` : '';
+        return {
+          url: '',
+          method: 'POST',
+          body: {
+            query: `
+              query {
+                listMessages(groupId: "${groupId}", ${cursorPart} limit: ${limit}) {
+                  messages {
+                      _id
+                      content
+                      createdAt
+                      type
+                      attachments {
+                        fileUrl
+                        fileName
+                        fileType
+                        uploadedAt
+                      }
+                      sender{
+                        _id
+                        username
+                        email
+                        profileImageUrl
+                      }
+                  }
+                  hasMore
+                }
               }
-            }
-          }
-        }
-      `,
+            `,
         },
+      }
+    }
       }),
-    }),
     getAttachments: builder.query<GetAttachments, { groupId: string }>({
       query: ({ groupId }) => ({
         url: '',

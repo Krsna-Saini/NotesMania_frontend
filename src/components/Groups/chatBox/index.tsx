@@ -1,215 +1,241 @@
-import React, { Dispatch, SetStateAction } from "react";
-import MessageComp from "@/components/Groups/Message/Index";
-import MessageSubscription from "@/state/wsApi";
-import { messageType } from "@/lib/utils";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { Dispatch, SetStateAction, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { themeStatetype } from "@/state/Global";
 import { useGetMessagesByIdQuery } from "@/state/Api/group/api";
+import { themeStatetype } from "@/state/Global";
+import MessageSubscription from "@/state/wsApi";
+import { IGroupMember, messageType } from "@/lib/utils";
+import MessageComp from "@/components/Groups/Message/Index";
+import { ArrowDown, Loader2 } from "lucide-react";
 import Image from "next/image";
-import { ArrowDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton"; // ✅ Skeleton loader
+import { Skeleton } from "@/components/ui/skeleton";
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
+// Local message type
 
-// Define local type for wrapped message
-type MessageType = {
-  message: messageType;
-};
 
-const ChatBox = ({
-  groupId,
-  setSendingMessage
-}: {
+const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
+  typingMembers?: IGroupMember[]
   groupId: string;
   setSendingMessage: Dispatch<SetStateAction<boolean>>;
 }) => {
-  // Query to fetch messages by group ID
-  const {
-    data: chatData,
-    refetch: refetchMessages,
-    isLoading,
-  } = useGetMessagesByIdQuery({ groupId }, {
-    skip: !groupId
-  });
-
-  const [messages, setMessages] = useState<MessageType[]>([]); // List of messages
-  const bottomDivRef = useRef<HTMLDivElement>(null); // Reference to scroll anchor
+  const [messages, setMessages] = useState<messageType[]>([]);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [hasMore, setHasMore] = useState(true);
+  const topDivRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const bottomDivRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [newMessage, setNewMessage] = useState(0);
+  const [isOnTop, setIsOnTop] = useState(false);
+  const [hasFetched, setHasFetched] = useState(false);
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user);
-  const [isVisible, setIsVisible] = useState(false); // Tracks if bottom is visible
-  const [newMessage, setNewMessage] = useState(0); // Count of unseen messages
   const userId = userData?.id;
 
-  // Refetch messages when group changes
+  const {
+    data: chatData,
+    isFetching,
+    isLoading,
+  } = useGetMessagesByIdQuery(
+    { groupId, cursor, limit: 20 },
+    { skip: !groupId || !hasMore || !isOnTop || hasFetched },
+  );
+
+  const sampleTypingMembers = typingMembers?.slice(0, 2).map((m) => ({
+    id: m.member._id || "",
+    name: m.member.username,
+    designation: "",
+    image: m.member.profileImageUrl || "/meeting4.jpg",
+  })) || [];
+
+  // Initial load or pagination
   useEffect(() => {
-    refetchMessages();
-  }, [groupId, refetchMessages]);
-
-  // Set messages on data fetch
-  useEffect(() => {
-    if (chatData?.data?.getGroup?.messages) {
-      setMessages(chatData.data.getGroup.messages);
+    if (chatData?.data?.listMessages?.messages?.length) {
+      const newMessages = chatData.data.listMessages.messages;
+      if (newMessages.length > 0) {
+        if (cursor) {
+          setCursor(newMessages[newMessages.length - 1]._id);
+        }
+        else {
+          setCursor(newMessages[0]._id)
+        }
+        setHasFetched(true);
+      }
+      setMessages((prev) =>
+        cursor ? [...newMessages, ...prev] : [...newMessages]
+      );
+      setHasMore(chatData.data.listMessages.hasMore);
     }
-  }, [chatData?.data?.getGroup?.messages, groupId]);
-
-  // Handle new real-time message
-  const handleNewMessage = (newMessage: messageType) => {
-    setMessages((prev) => [...prev, { message: newMessage }]);
-    if (!isVisible) {
-      setNewMessage((prev) => prev + 1);
-    }
-    setSendingMessage(false);
-  };
-
-  // Auto-scroll on new message if visible
+  }, [chatData?.data]);
+  // Scroll to bottom when message is sent (if at bottom)
   useLayoutEffect(() => {
     if (isVisible) {
       bottomDivRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages.length]);
+  }, [messages.length, isVisible,typingMembers]);
 
-  // Observe if bottom is visible for scroll detection
+  // Observe bottom visibility
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { root: null, threshold: 0.5 }
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(entry.isIntersecting);
+    }, { threshold: 0.3 });
 
-    const currentRef = bottomDivRef.current;
-    if (currentRef) observer.observe(currentRef);
-
+    const node = bottomDivRef.current;
+    if (node) observer.observe(node);
     return () => {
-      if (currentRef) observer.unobserve(currentRef);
+      if (node) observer.unobserve(node);
     };
   }, []);
 
-  // Reset unseen message counter if bottom visible
+  // Reset unseen message count
   useEffect(() => {
-    if (isVisible) {
-      setNewMessage(0);
-    }
+    if (isVisible) setNewMessage(0);
   }, [isVisible]);
+
+  // Handle new message from subscription
+  const handleNewMessage = (msg: messageType) => {
+    setHasFetched(true)
+    setMessages((prev) => [...prev, msg]);
+    if (!isVisible) setNewMessage((prev) => prev + 1);
+    setSendingMessage(false);
+  };
+
+  // Trigger loading more messages when top is visible
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+
+      if (entry.isIntersecting && hasMore) {
+        setIsOnTop(true);
+      }
+      else {
+        setHasFetched(false);
+        setIsOnTop(false);
+      }
+    }, { threshold: 1 });
+
+    const node = topDivRef.current;
+    if (node) observer.observe(node);
+    return () => {
+      if (node) observer.unobserve(node);
+    };
+  }, [cursor, hasMore]);
 
   return (
     <div className="flex flex-col overflow-y-scroll max-h-full h-full">
-      {/* Real-time message listener */}
       <MessageSubscription groupId={groupId} onNewMessage={handleNewMessage} />
 
-      <div className="relative flex overflow-y-auto min-h-[75%] overflow-x-hidden flex-col">
+      <div ref={containerRef} className="relative flex flex-col min-h-[75%] overflow-x-hidden">
 
-        {/* Skeleton Loading */}
-        {
-          isLoading ? (
-            // Render loading placeholders while messages are fetched
-            <div className="flex flex-col gap-4 md:px-4 py-6">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className={`flex ${i % 2 === 0 ? "justify-start" : "justify-end"}`}>
-                  <div className="flex flex-col items-start ">
-                    <div className="flex gap-1 items-center justify-center mb-1">
-                      <Skeleton className="size-10 rounded-full" />
-                      <div className="space-y-1">
-                        <Skeleton className="h-4 w-[150px] rounded-xl" />
-                        <Skeleton className="h-4 w-[200px] rounded-xl" />
-                      </div>
+        {/* Top observer for scroll-up pagination */}
+        <div ref={topDivRef} className={`transition-all ease-in flex items-center justify-center w-full duration-200 absolute backdrop-blur-lg overflow-hidden ${(isFetching && !isLoading) ? "h-10" : "h-0"}`}>
+          {
+            true && (
+              <div className=" sticky top-0 mx-auto flex gap-2 items-center "><Loader2 className="animate-spin" />loading</div>
+            )
+          }
+        </div>
+
+        {isLoading && messages.length === 0 ? (
+          <div className="flex flex-col gap-4 md:px-4 py-6">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className={`flex ${i % 2 === 0 ? "justify-start" : "justify-end"}`}>
+                <div className="flex flex-col items-start">
+                  <div className="flex gap-1 items-center justify-center mb-1">
+                    <Skeleton className="size-10 rounded-full" />
+                    <div className="space-y-1">
+                      <Skeleton className="h-4 w-[150px]" />
+                      <Skeleton className="h-4 w-[200px]" />
                     </div>
-                    <Skeleton className="h-30 ml-10 w-[350px] rounded-xl" />
                   </div>
+                  <Skeleton className="h-30 ml-10 w-[350px]" />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              {/* Render all messages */}
-              {messages.map((msgWrapper, index) => {
-                const previous_msg = messages[index - 1]?.message;
-                const next_msg = messages[index + 1]?.message;
-                const msg = msgWrapper.message;
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            {messages.map((msgWrapper, index) => {
+              const msg = msgWrapper;
+              const previous = messages[index - 1];
+              const next = messages[index + 1];
+              let position: "top" | "middle" | "bottom" = "top";
 
-                // Determine message group position for styling
-                let message_Location: "top" | "middle" | "bottom" = "top";
+              if (previous?.sender?._id === msg.sender?._id && next?.sender?._id === msg.sender?._id) {
+                position = "middle";
+              } else if (previous?.sender?._id === msg.sender?._id) {
+                position = "bottom";
+              }
 
-                if (
-                  previous_msg &&
-                  next_msg &&
-                  previous_msg?.sender?.id === msg.sender?.id &&
-                  next_msg?.sender?.id === msg.sender?.id
-                ) {
-                  message_Location = "middle";
-                } else if (
-                  previous_msg &&
-                  previous_msg?.sender?.id === msg.sender?.id &&
-                  (!next_msg || (next_msg && next_msg?.sender?.id !== msg.sender?.id))
-                ) {
-                  message_Location = "bottom";
-                }
-
-                // Render critical message type
-                if (msg?.type === "critical") {
-                  return (
-                    <div
-                      key={index}
-                      className="w-full py-1 my-2 text-sm text-center font-semibold text-pink-600 bg-rose-50"
-                    >
-                      <span className="mr-1 underline underline-offset-[2.5px] cursor-pointer text-rose-600">
-                        @{msg.sender?.username}:
-                      </span>
-                      {msg.content}
-                    </div>
-                  );
-                }
-
-                // Render standard message
+              if (msg.type === "critical") {
                 return (
                   <div
-                    key={index}
-                    className={`flex w-full px-4
-                      ${msg?.sender?.id === userId ? "justify-end" : "justify-start ml-3 md:ml-10"}
-                      ${msg?.sender?.id === userId && "mt-2"}`}
+                    key={msg._id || msg.id}
+                    className="w-full py-1 my-2 text-sm text-center font-semibold text-pink-600 bg-rose-50"
                   >
-                    <div className="w-fit">
-                      <MessageComp
-                        message={msg}
-                        userMessage={msg.sender?.id === userId}
-                        message_location={message_Location}
-                      />
-                    </div>
+                    <span className="mr-1 underline underline-offset-[2.5px] cursor-pointer text-rose-600">
+                      @{msg.sender?.username}:
+                    </span>
+                    {msg.content}
                   </div>
                 );
-              })}
-            </>
-          )
-        }
-        {/* Bottom anchor for scroll tracking */}
-        <div className="min-h-10 w-full" ref={bottomDivRef}></div>
+              }
+              return (
+                <div
+                  key={msg._id || msg.id}
+                  className={`flex w-full px-2 md:px-4 ${msg.sender?._id === userId ? "justify-end" : "justify-start ml-3 md:ml-10"}`}
+                >
+                  <div className="w-fit">
+                    <MessageComp
+                      message={msg}
+                      userMessage={msg.sender?._id === userId}
+                      message_location={position}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </>
+        )}
+         {typingMembers && typingMembers.length > 0 && (
+          <div className="flex gap-2 mt-2 md:text-base text-sm  ml-3">
+            <div className="flex items-center -space-x-2">
+              <div className="scale-[0.6] z-40">
+                <AnimatedTooltip items={sampleTypingMembers} />
+              </div>
+              {typingMembers.length > 3 && (
+                <Badge className="rounded-full p-0.5 z-40 size-8 bg-accent text-accent-foreground font-semibold">
+                  +{typingMembers.length - 3}
+                </Badge>
+              )}
+              
+            </div>
+            <div className="flex items-center gap-1">
+                <span>typing</span>
+                <Image src="/loading3.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
+              </div>
+          </div>
+        )}
+        {/* Bottom observer for auto-scroll */}
+        <div className="min-h-5 w-full" ref={bottomDivRef}></div>
       </div>
 
-      {/* Floating new message notification */}
-      <div
-        className={`${!newMessage && "hidden"} absolute bottom-24 md:bottom-28 right-6 flex items-center gap-2 bg-accent rounded-full p-2 px-4`}
-      >
-        <span className="absolute right-0.5 -top-2">
-          <Badge className="h-5 min-w-5 rounded-full px-1 font-mono tabular-nums">
-            {newMessage < 21 ? newMessage : "20+"}
-          </Badge>
-        </span>
-        <Image
-          height={300}
-          width={300}
-          src="/newMessage.gif"
-          alt="newMessage"
-          className="h-[30px] w-[30px]"
-        />
-        <span>Message</span>
-      </div>
+      {/* Floating new message alert */}
+      {newMessage > 0 && (
+        <div className="absolute bottom-24 md:bottom-28 right-6 flex items-center gap-2 bg-accent rounded-full p-2 px-4">
+          <span className="absolute right-0.5 -top-2">
+            <Badge className="h-5 min-w-5 rounded-full px-1 font-mono tabular-nums">
+              {newMessage < 21 ? newMessage : "20+"}
+            </Badge>
+          </span>
+          <Image src="/newMessage.gif" alt="newMessage" width={30} height={30} />
+          <span>Message</span>
+        </div>
+      )}
 
-      {/* Scroll to bottom button */}
+      {/* Scroll-to-bottom button */}
       {!isVisible && (
         <div className="absolute bottom-24 md:bottom-28 right-1/2">
           <button
-            onClick={() => {
-              bottomDivRef.current?.scrollIntoView({ behavior: "smooth" });
-            }}
+            onClick={() => bottomDivRef.current?.scrollIntoView({ behavior: "smooth" })}
             className="hover:bg-accent cursor-pointer backdrop-blur-sm rounded-full p-2"
           >
             <ArrowDown size={20} className="text-accent-foreground" />

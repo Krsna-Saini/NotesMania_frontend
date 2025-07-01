@@ -19,14 +19,13 @@ const GroupDetail = () => {
   const { id } = useParams()
 
   // Fetch group data using the group ID
-  const { data, isLoading,error, isError, isFetching, refetch } = useGetGroupByIdQuery(id, {
-    skip: !id, // Skip query if no valid ID
+  const { data, isLoading,isError, isFetching, refetch } = useGetGroupByIdQuery({ groupId: id ? String(id) : "" }, {
+    skip: !id, 
   })
   const GroupInfo = data?.data.getGroup
-  console.log(error)
   // Get current logged-in user
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
-
+  
   // UI state for toggling sections
   const [isChatOpen, setIsChatOpen] = useState(true)
   const [isFileOpen, setIsFileOpen] = useState(false)
@@ -36,6 +35,7 @@ const GroupDetail = () => {
   const [typingUsers, setTypingUsers] = useState<string[]>([])
   const [sendingMessage, setSendingMessage] = useState(false)
 
+  const typingMembers=GroupInfo?.members?.filter((member)=>(typingUsers.includes(member.member.id) && member.member.id!==userData.id))
   // Determine screen size for responsive handling
   const isMobile = !useIsMobile()
 
@@ -48,7 +48,7 @@ const GroupDetail = () => {
       setIsChatOpen(!isChatOpen)
     }
   }
-
+  
   // Toggle File section
   const openFile = () => {
     if (isMobile && isChatOpen && !isFileOpen) {
@@ -119,28 +119,30 @@ const GroupDetail = () => {
             <TypingUserSubscription groupId={String(id)} onTypingUser={handleTypingUser} />
 
             {/* Top navigation bar */}
-            <ChatNavbar
-              refetchLoading={isFetching}
-              refetch={refetch}
-              typingUsers={typingUsers || []}
-              openChat={openChat}
-              openFile={openFile}
-              isMenuOpen={isMenuOpen}
-              setIsMenuOpen={setIsMenuOpen}
-              isChatOpen={isChatOpen}
-              isFileOpen={isFileOpen}
-              GroupInfo={GroupInfo}
-            />
+            {GroupInfo && (
+              <ChatNavbar
+                refetchLoading={isFetching}
+                refetch={refetch}
+                typingUsers={typingUsers || []}
+                openChat={openChat}
+                openFile={openFile}
+                isMenuOpen={isMenuOpen}
+                setIsMenuOpen={setIsMenuOpen}
+                isChatOpen={isChatOpen}
+                isFileOpen={isFileOpen}
+                GroupInfo={GroupInfo}
+              />
+            )}
 
             {/* Messages */}
-            <ChatBox setSendingMessage={setSendingMessage} groupId={String(id)} />
+            <ChatBox typingMembers={typingMembers}  setSendingMessage={setSendingMessage} groupId={String(id)} />
 
             {/* Message Input */}
             <div className="w-full flex items-center justify-center mb-2">
               <ChatInput
                 sendingMessage={sendingMessage}
                 setSendingMessage={setSendingMessage}
-                groupId={GroupInfo?.id}
+                groupId={GroupInfo?.id ?? ""}
                 senderId={userData.id}
               />
             </div>

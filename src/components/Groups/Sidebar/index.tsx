@@ -70,10 +70,9 @@ const Sidebar = ({
     (state: { global: themeStatetype }) => state.global.user
   );
 
-  const { data:GroupData, error,isLoading:groupsLoading } = useGetGroupsByUserIDQuery({id:userData.id});
+  const { data:GroupData,isLoading:groupsLoading } = useGetGroupsByUserIDQuery({id:userData.id});
  
   const groups = GroupData?.data?.getUser?.groups; 
-  console.log("GroupData",error, groups);
   const membersData = groupMembers.map((member) => {
     return {
       id: member.member.id,

@@ -94,6 +94,7 @@ type IInviteRequest = {
     invitedAt: Date;
 }
 export type UserType = {
+    _id?:string,
     id: string,
     username: string,
     email: string,
@@ -125,6 +126,8 @@ export type groupType = {
     updatedAt: Date;
 }
 export type messageType = {
+    _id:string;
+    id:string;
     sender?: UserType;
     group: UserType;
     content?: string;

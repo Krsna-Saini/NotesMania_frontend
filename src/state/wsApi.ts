@@ -15,6 +15,7 @@ export const MESSAGE_SUBSCRIPTION = gql`
       createdAt
       type
       sender {
+        _id
         id
         username
       }
