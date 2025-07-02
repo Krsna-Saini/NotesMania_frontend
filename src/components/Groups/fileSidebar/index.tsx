@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { themeStatetype } from '@/state/Global'
-
+import { useRouter } from 'next/navigation'
 /**
  * FileSidebar Component
  * A collapsible sidebar that displays user profile and categorized shared content
@@ -23,6 +23,9 @@ const FileSidebar = ({
   isOpen: boolean
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) => {
+
+  const router=useRouter()
+
   const userData = useSelector(
     (state: { global: themeStatetype }) => state.global.user
   )
@@ -108,7 +111,12 @@ const FileSidebar = ({
               <p className='text-gray-500 bg-[#fee4ff] rounded px-1 text-sm'>
                 Get more storage and features
               </p>
-              <button className='mt-3 px-4 py-2 bg-pink-700 text-white rounded-lg hover:bg-pink-800 transition-all duration-300'>
+              <button 
+                onClick={()=>{
+                  router.push("/upgrade")
+                }} 
+                className='mt-3 px-4 py-2 bg-pink-700 text-white rounded-lg hover:bg-pink-800 transition-all duration-300'
+              >
                 Upgrade Now
               </button>
             </div>

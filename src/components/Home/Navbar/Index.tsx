@@ -208,7 +208,7 @@ const FeatureComponent = () => {
             onClick={toggleShowFeature}
             className="relative flex flex-col md:items-center  "
         >
-            <button className="flex items-center text-neutral-700 dark:text-white gap-0.5 p-2 rounded hover:bg-neutral-800 hover:bg-gray-100">
+            <button className="flex items-center text-neutral-700 dark:text-white gap-0.5 md:p-2 rounded dark:hover:bg-neutral-800 hover:bg-gray-100">
                 <span>Features</span>
                 <ChevronDown size={16} className={`${ShowFeature && "rotate-180"} transition-all duration-500`} />
             </button>
@@ -236,7 +236,10 @@ const FeatureComponent = () => {
                             </FeatureComponentItem>
 
                             <FeatureComponentItem
-                                func={() => toast.info("Coming soon! We're working on this feature")}
+                                func={() => {
+                                    router.push("/upgrade")
+                                    setShowFeatures(false);
+                                }}
                                 Icon={Sparkles}
                                 heading={"Upgrade"}
                                 subHeading="Upgrade to Advance feature"
