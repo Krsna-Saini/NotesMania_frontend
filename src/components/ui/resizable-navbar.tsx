@@ -9,7 +9,7 @@ import {
 } from "motion/react";
 import Link from "next/link";
 
-import React, { useRef, useState } from "react";
+import React, {useRef, useState } from "react";
 import LogoIcon from "../Icons/logoIcon";
 
 
@@ -25,6 +25,7 @@ interface NavBodyProps {
 }
 
 interface NavItemsProps {
+  children: React.ReactNode;
   items: {
     name: string;
     link: string;
@@ -115,7 +116,7 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
   );
 };
 
-export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
+export const NavItems = ({children, items, className, onItemClick }: NavItemsProps) => {
   const [hovered, setHovered] = useState<number | null>(null);
 
   return (
@@ -143,6 +144,7 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
           <span className="relative z-20">{item.name}</span>
         </Link>
       ))}
+      {children}
     </motion.div>
   );
 };
