@@ -8,7 +8,11 @@ const Page = () => {
     const [planDuration, setPlanDuration] = useState<"month" | "year">("month");
     const func = () =>
         toast("Feature not available", {
-            description: "Payment system is not implemented yet. Coming soon!",
+            description:( 
+                <span className="text-neutral-800 dark:text-neutral-200">
+                Payment system is not implemented yet. Coming soon!
+                </span>
+            ),
             action: {
                 label: "Okay",
                 onClick: () => console.log("User acknowledged"),
@@ -65,7 +69,7 @@ const Page = () => {
     ];
 
     return (
-        <div className='w-screen mt-20 px-4 md:px-10 lg:px-20'>
+        <div className='w-screen overflow-x-hidden mt-20 mx-auto px-4 md:px-10 lg:px-20'>
             <div className='p-4 md:p-8 lg:p-18 border rounded-lg border-gray-500'>
                 <div className='w-full  border-gray-500 border relative dark:text-white'>
                     <Plus className='absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2' />
@@ -162,13 +166,13 @@ const PriceAndInfoCard = ({
                     </motion.strong>
                 </AnimatePresence>
                 <p className='py-5 text-sm'>{subHeading}</p>
-                <div className='space-y-2 my-8 md:space-y-4 text-gray-300  text-sm'>
+                <div className='space-y-2 my-8 md:space-y-4 text-gray-700 dark:text-gray-400 text-sm'>
                     {
                         Services.map((service, index) => {
                             return (
                                 <div key={index} className='flex gap-2 md:gap-3'>
                                     <CheckCircle size={18} className='translate-y-1 min-w-6' />
-                                    <span className='text-sm md:text-base text-gray-400'>{service}</span>
+                                    <span className='text-sm md:text-base '>{service}</span>
                                 </div>
                             )
                         })
@@ -186,7 +190,11 @@ const PriceAndInfoCard = ({
 const BottomComponent = () => {
     const func = () =>
         toast("Feature not available", {
-            description: "Contact system is not implemented yet. Coming soon!",
+            description:( 
+                <span className="text-neutral-800 dark:text-neutral-200">
+                Contact system is not implemented yet. Coming soon!
+                </span>
+            ),
             action: {
                 label: "Okay",
                 onClick: () => console.log("User acknowledged"),
