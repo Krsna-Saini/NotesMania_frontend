@@ -10,13 +10,14 @@ import Image from 'next/image'
 import HomeCard from '@/components/Home/HomeCard/Index'
 import { Brain } from 'lucide-react'
 import { SparklesCore } from '@/components/ui/sparkel'
-
+import { useSelector } from 'react-redux'
 // Constants
 import { homeCardData } from '@/lib/utils'
+import { themeStatetype } from '@/state/Global'
 
 const Home = () => {
   const router = useRouter()
-
+  const IsAuthenticated = useSelector((state: { global: themeStatetype }) => state.global.isAuthenticated)
   return (
     <div>
       {/* Hero Section */}
@@ -51,7 +52,9 @@ const Home = () => {
 
           {/* CTA Button */}
           <button
-            onClick={() => router.push("/auth/signup")}
+            onClick={() => {
+                if (!IsAuthenticated) router.push("/auth/signup")
+              }}
             className="relative mt-2 inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50"
           >
             <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
@@ -169,7 +172,9 @@ const Home = () => {
           </div>
           <div className='flex mt-8 gap-4'>
             <button
-              onClick={() => router.push("/auth/signup")}
+              onClick={() => {
+                if (!IsAuthenticated) router.push("/auth/signup")
+              }}
               className='bg-orange-600 cursor-pointer p-2 rounded-2xl text-white font-semibold'
             >
               Create your Own Account
