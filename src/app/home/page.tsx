@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux'
 import { homeCardData } from '@/lib/utils'
 import { themeStatetype } from '@/state/Global'
 import Hero from '@/components/Home/Hero'
+import Feature from '@/components/Home/Feature'
 
 const Home = () => {
   const router = useRouter()
@@ -20,6 +21,10 @@ const Home = () => {
     <div>
       {/* Hero Section */}
       <Hero/>
+
+      {/* Feature Section */}
+      <Feature/>
+
       {/* Informational Cards */}
       <div className='w-full md:mt-20 p-2 dark:bg-neutral-900 shadow-md shadow-[#dd2bab] rounded-lg'>
         {/* AI Insights */}
@@ -100,7 +105,6 @@ const Home = () => {
             </button>
           </div>
         </div>
-
         {/* Video preview */}
         <div className='hidden md:flex'>
           <video

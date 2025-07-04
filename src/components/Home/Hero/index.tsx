@@ -33,9 +33,14 @@ const Hero = () => {
                         <Cover button={true} className='flex text-white'>Get Started free<ArrowRight /></Cover>
                     </button>
                 </div>
-                <div className='w-full relative h-fit scale-[0.85] my-10 hidden md:flex'>
+
+                <div className=' sm:mt-40 mt-20 text-center'>
+                    <p className='text-2xl font-semibold  md:text-4xl lg:text-6xl bg-clip-text text-transparent p-2 bg-gradient-to-r from-pink-400 to-purple-400'>Leading software</p>
+                    <p className='text-xl font-semibold md:text-3xl lg:text-5xl'>for smart and hardworking fellas</p> 
+                </div>
+                <div className='w-full relative h-fit scale-95 md:scale-[0.85] my-10  md:flex'>
                     <Image src="/heroSection.png" height={2000} width={2000} alt='demo image' className='h-full rounded-4xl object-cover saturate-150 contrast-125  shadow-lg [box-shadow:0_0_80px_20px_rgba(260,260,260,0.85)] dark:[box-shadow:0_0_80px_20px_rgba(60,60,60,0.85)]' />
-                    <div className='absolute  rounded-4xl bottom-0 w-full h-[30rem] z-50 bg-gradient-to-t from-neutral-300/90 to-white/1 dark:from-neutral-800/90  dark:to-black/10'></div>
+                    <div className='absolute  rounded-4xl bottom-0 w-full h-30 md:h-[30rem] z-50 bg-gradient-to-t from-neutral-300/90 to-white/1 dark:from-neutral-800/90  dark:to-black/10'></div>
                 </div>
             </div>
         </div>
