@@ -2,14 +2,16 @@ import React from 'react'
 import { Cover } from '@/components/ui/cover'
 import LightningPinkSVG from '@/components/Icons/lightning'
 import FeatureCard from '../FeatureCard/Index'
+import { useIsMobile } from '@/hooks/use-mobile'
 const Feature = ({ func }: {
   func: () => void
 }) => {
+  const isMobile=useIsMobile()
   const FeatureData = [
     {
       image: "/ai.jpg",
       title: "AI Powered Insights",
-      description: "We provide AI-powered insights to help students learn and succeed.",
+      description: "Unlock smarter studying with our built-in AI. Get instant explanations, answer tough questions, and generate content on the fly, available 24/7.",
       link: "/chat"
     },
     {
@@ -26,12 +28,13 @@ const Feature = ({ func }: {
     },
   ]
   const upliftClasses = [
-  "-translate-y-0",
-  "-translate-y-16",
-  "-translate-y-36",
-];
+    "-translate-y-0",
+    "-translate-y-16",
+    "-translate-y-36",
+  ];
+
   return (
-    <div className='lg:mt-30 md:mt-15 mt-10'>
+    <div className='lg:mt-30 md:mt-15 mt-10 '>
       {/* top Left Section */}
       <div className='pl-2 md:pl-6'>
 
@@ -53,7 +56,7 @@ const Feature = ({ func }: {
       </div>
 
       {/* Feature Cards */}
-      <div className='grid grid-cols-1 space-y-2 md:grid-cols-2 lg:grid-cols-3 gap-8 p-3 md:p-10'>
+      <div className='grid  grid-cols-1 space-y-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 p-3 md:p-10'>
         {FeatureData.map((data, index) => {
           const upliftClass = upliftClasses[index]
           return (
@@ -64,7 +67,7 @@ const Feature = ({ func }: {
               href={data.link}
               title={data.title}
               description={data.description}
-              className={` md:${upliftClass}`}
+              className={` ${ !isMobile && upliftClass}`}
             />
           );
         })}

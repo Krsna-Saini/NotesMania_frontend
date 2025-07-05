@@ -20,7 +20,7 @@ const Home = () => {
     else toast.info("You are already logged in.")
   }
   return (
-    <div>
+    <div className='max-w-screen overflow-x-hidden'>
       {/* Hero Section */}
       <Hero func={TryNow} />
 
