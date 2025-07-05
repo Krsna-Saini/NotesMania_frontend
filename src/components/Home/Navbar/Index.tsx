@@ -221,7 +221,7 @@ const FeatureComponent = () => {
                             animate={
                                 { opacity: 1 }
                             }
-                            className="absolute w-80 z-50 mt-2 rounded-2xl p-2 dark:bg-accent bg-gray-200 top-full ">
+                            className="absolute w-80 z-50 mt-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full ">
 
                             <FeatureComponentItem
                                 func={() => {
@@ -232,7 +232,7 @@ const FeatureComponent = () => {
                                 heading={"Docs"}
                                 subHeading="Upload and dowload docs"
                             >
-                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-gray-300 dark:bg-accent text-xs ">Visit Now</button>
+                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-neutral-200 dark:bg-accent text-xs ">Visit Now</button>
                             </FeatureComponentItem>
 
                             <FeatureComponentItem
@@ -244,7 +244,7 @@ const FeatureComponent = () => {
                                 heading={"Upgrade"}
                                 subHeading="Upgrade to Advance feature"
                             >
-                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-gray-300 dark:bg-accent text-xs ">Upgrade</button>
+                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-neutral-200 dark:bg-accent text-xs ">Upgrade</button>
                             </FeatureComponentItem>
 
                             <FeatureComponentItem
@@ -253,7 +253,7 @@ const FeatureComponent = () => {
                                 heading={"PDF Editor"}
                                 subHeading="Edit your PDF while reading"
                             >
-                                <button className="p-1 px-2 bg-gray-100 border-gray-600  rounded-full border dark:border-gray-300 dark:bg-accent text-xs">Checkout</button>
+                                <button className="p-1 px-2 bg-gray-100 border-gray-600  rounded-full border dark:border-neutral-200 dark:bg-accent text-xs">Checkout</button>
                             </FeatureComponentItem>
                         </motion.div>
                     )
@@ -275,13 +275,13 @@ const FeatureComponentItem = ({ func, heading, subHeading, Icon, children }: {
                 e.preventDefault()
                 if (func) func()
             }}
-            className="w-full cursor-pointer flex gap-1 items-center justify-between rounded-lg p-2 dark:text-white hover:bg-gray-300 dark:hover:bg-neutral-700"
+            className="w-full cursor-pointer flex gap-1 items-center justify-between rounded-lg p-2 dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-700"
         >
             <div className="flex items-center gap-1">
                 <Icon size={20} />
                 <div>
                     <span className="">{heading}</span>
-                    <p className="text-xs text-gray-700 dark:text-gray-300">{subHeading}</p>
+                    <p className="text-xs text-gray-700 dark:text-neutral-200">{subHeading}</p>
                 </div>
             </div>
             {children}
