@@ -4,44 +4,7 @@ import { BotIcon, Files, Group, Home, Info, Settings } from "lucide-react"
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
 }
-type homeCardProps = {
-    image: string,
-    title: string,
-    description: string
-}
 
-export const homeCardData: Array<homeCardProps> = [
-    {
-        image: 'meeting1',
-        title: 'The "good" kind of peer pressure',
-        description: 'You know how your parents always say peer pressure is bad? Well… when it comes to studying, they’re wrong. Studying with peers helps you get better grades - and that’s scientifically proven.'
-    },
-    {
-        image: 'meeting2',
-        title: '24/7 support,all year round  ',
-        description: 'Find a study buddy (or a procrastinate-mate), access exclusive boot camps, chat with tutors, or ask for community help. When you need a break, take a 5 min guided mindfulness session.'
-    },
-    {
-        image: 'meeting3',
-        title: 'Studying,reloaded with AI',
-        description: 'Let’s be honest, any task is more fun when you know there’s a reward at the end of it. We’ll track your progress and gamify your study sessions – all you have to do is set session goals, start the timer and you’ll get rewarded.'
-    },
-    {
-        image: "meeting4",
-        title: "Ace your exams with smart planning",
-        description: "No more last-minute cramming! Create personalized study schedules, set reminders, and break your workload into manageable chunks. Stay consistent and stress-free!"
-    },
-    {
-        image: "meeting5",
-        title: "Master tough topics with AI-powered insights",
-        description: "Struggling with a tricky concept? Get instant explanations, step-by-step solutions, and personalized recommendations based on your learning style."
-    },
-    {
-        image: "meeting6",
-        title: "A study space that feels like home",
-        description: "Join a welcoming community where you can discuss doubts, share notes, and stay motivated. Learning is better when you’re surrounded by supportive peers!"
-    }
-]
 export const SideBarMenuitems = [
     {
         title: "Home",
