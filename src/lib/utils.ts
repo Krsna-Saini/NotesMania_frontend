@@ -72,7 +72,7 @@ type Links = {
     link: string
 }
 export type groupType = {
-    id: string;
+    _id: string;
     name: string;
     description?: string;
     profilePicture?: string;

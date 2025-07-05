@@ -19,10 +19,11 @@ const GroupDetail = () => {
   const { id } = useParams()
 
   // Fetch group data using the group ID
-  const { data, isLoading,isError, isFetching, refetch } = useGetGroupByIdQuery({ groupId: id ? String(id) : "" }, {
+  const { data, error,isLoading,isError, isFetching, refetch } = useGetGroupByIdQuery({ groupId: id ? String(id) : "" }, {
     skip: !id, 
   })
   const GroupInfo = data?.data.getGroup
+  console.log(data,error)
   // Get current logged-in user
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
   
@@ -142,7 +143,7 @@ const GroupDetail = () => {
               <ChatInput
                 sendingMessage={sendingMessage}
                 setSendingMessage={setSendingMessage}
-                groupId={GroupInfo?.id ?? ""}
+                groupId={GroupInfo?._id ?? ""}
                 senderId={userData.id}
               />
             </div>

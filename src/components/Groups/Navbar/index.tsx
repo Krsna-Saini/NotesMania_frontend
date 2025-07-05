@@ -87,7 +87,7 @@ const ChatNavbar = ({ refetchLoading, typingUsers, GroupInfo, isMenuOpen, isFile
 }) => {
   const {
     data: Response
-  } = useGetAttachmentsQuery({ groupId: GroupInfo.id })
+  } = useGetAttachmentsQuery({ groupId: GroupInfo._id })
   const Attachments = Response?.data?.getAttachments
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
   const mediaAttachments = Attachments?.filter((att) => att.fileType.startsWith("video") || att.fileType.startsWith("image"))
@@ -134,12 +134,12 @@ const ChatNavbar = ({ refetchLoading, typingUsers, GroupInfo, isMenuOpen, isFile
             </TabsList>
             <div className='max-h-150 h-fit bg-accent rounded min-h-100 w-full overflow-x-hidden overflow-y-auto'>
               <OverviewComponent groupName={GroupInfo.name} profilePicture={GroupInfo.profilePicture} description={GroupInfo.description} createdAt={GroupInfo.createdAt} />
-              <MembersComponent groupId={GroupInfo.id} userStatus={userStatus} members={GroupInfo.members} />
+              <MembersComponent groupId={GroupInfo._id} userStatus={userStatus} members={GroupInfo.members} />
               <MediaComponent mediaAttachments={mediaAttachments} />
               <FileComponent filesAttachments={filesAttachments} />
               <LinkComponent links={GroupInfo.links} />
-              <InviteComponent groupId={GroupInfo.id} />
-              <RequestComponent Requests={GroupInfo.inviteRequests} groupId={GroupInfo.id} />
+              <InviteComponent groupId={GroupInfo._id} />
+              <RequestComponent Requests={GroupInfo.inviteRequests} groupId={GroupInfo._id} />
             </div>
           </Tabs>
         </DropdownMenuContent>

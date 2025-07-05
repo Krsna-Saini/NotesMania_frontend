@@ -34,7 +34,7 @@ interface getChatById {
   ]
 }
 export interface Group {
-  id: string;
+  _id: string;
   name: string;
   description: string;
   profilePicture: string | null;
@@ -58,7 +58,7 @@ export interface GetGroupDataById {
   };
 }
 
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = "http://localhost:4000"
 
 export const graphqlGroupApi = createApi({
   reducerPath: 'graphqlGroupApi',
@@ -101,7 +101,7 @@ export const graphqlGroupApi = createApi({
                    getUser(id: $id) {
                      groups {
                        group {
-                         id
+                         _id
                          name
                          description
                          profilePicture
@@ -126,7 +126,7 @@ export const graphqlGroupApi = createApi({
         body: {
           query: `
             query {
-              getGroup(groupId:"${groupId}")  {id name description leader { id username email profileImageUrl description} members { member { id username email profileImageUrl description} joinedAt status } links{ link id} inviteRequests {user {username email id profilePicture} status invitedAt} createdAt }
+              getGroup(groupId:"${groupId}")  {_id name description leader { _id username email profileImageUrl description} members { member { _id username email profileImageUrl description} joinedAt status } links{ link _id} inviteRequests {user {username email _id profilePicture} status invitedAt} createdAt }
             }
           `,
         },
@@ -141,11 +141,11 @@ export const graphqlGroupApi = createApi({
           query: `
             mutation AddMember($input: IAddMemberInput!) {
               addMember(input: $input) {
-                id
+                _id
                 name
                 members {
                   member {
-                    id
+                    _id
                     username
                   }
                   status
@@ -174,7 +174,7 @@ export const graphqlGroupApi = createApi({
                 name 
                 profilePicture 
                 description 
-                id
+                _id
               }
             }
           `,
@@ -346,11 +346,6 @@ export const graphqlGroupApi = createApi({
             fileName
             fileType
             uploadedAt
-            user {
-              id
-              username
-              email
-            }
             }
           }
           `,

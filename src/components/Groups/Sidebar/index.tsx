@@ -73,14 +73,16 @@ const Sidebar = ({
   const { data:GroupData,isLoading:groupsLoading } = useGetGroupsByUserIDQuery({id:userData.id});
  
   const groups = GroupData?.data?.getUser?.groups; 
-  const membersData = groupMembers.map((member) => {
-    return {
-      id: member.member.id,
-      name: member.member.username,
-      designation: member.member.email,
-      image: member.member.profileImageUrl || "/meeting4.jpg",
-    }
-  })
+  const membersData = groupMembers
+    .filter((member) => !!member.member._id)
+    .map((member) => {
+      return {
+        id: member.member._id as string,
+        name: member.member.username,
+        designation: member.member.email,
+        image: member.member.profileImageUrl || "/meeting4.jpg",
+      }
+    })
   return (
     <div className="relative flex z-50">
       {/* ============== MENU SIDEBAR ============== */}
@@ -188,7 +190,7 @@ const Sidebar = ({
                 </>
               ) : (
                 groups?.map((group) => (
-                  <CommandItem key={group.group.id} className="p-0">
+                  <CommandItem key={group.group._id} className="p-0">
                     <GruopComponent group={group.group} />
                   </CommandItem>
                 ))
@@ -217,7 +219,7 @@ const GruopComponent = ({ group }: { group: Group }) => (
           alt={group.name || "Profile Image"}
         />
       </div>
-      <Link href={`/groups/${group.id}`} className="w-full ">
+      <Link href={`/groups/${group._id}`} className="w-full ">
         <div className="flex justify-between items-center">
           <h2 className="font-semibold text-lg max-w-40 line-clamp-1">
             {group.name}
@@ -418,7 +420,7 @@ const CreateAndJoinGroupComponent = ({ userId }: { userId: string }) => {
               ) : (
                 groups?.map((group) => (
                   <div
-                    key={group.id}
+                    key={group._id}
                     className="p-2 flex items-center justify-between rounded-lg bg-white dark:bg-neutral-900 shadow-sm border border-border"
                   >
                     {/* Avatar & name */}
@@ -442,11 +444,11 @@ const CreateAndJoinGroupComponent = ({ userId }: { userId: string }) => {
 
                     {/* Send button */}
                     <button
-                      onClick={() => handleSendRequest(group.id)}
-                      disabled={sendLoadingId === group.id}
+                      onClick={() => handleSendRequest(group._id)}
+                      disabled={sendLoadingId === group._id}
                       className="px-3 py-1 text-sm rounded-md font-medium bg-accent-foreground text-accent transition disabled:opacity-50"
                     >
-                      {sendLoadingId === group.id ? (
+                      {sendLoadingId === group._id ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         "Send"

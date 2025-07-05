@@ -32,7 +32,7 @@ interface GetAttachmentsByUser{
   ]
   
 }
-const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url="http://localhost:4000"
 export const graphqlattachment = createApi({
   reducerPath: 'graphqlattachment',
   baseQuery: fetchBaseQuery({
