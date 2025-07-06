@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import DashboardWrapper from "./dashboardWrapper";
@@ -12,20 +11,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Notes Mania",
   description: "Study Platform with AI-Integration",
-  openGraph:{
-    images:[
-       {
-        url: "/notesmania-logo.png", 
+  metadataBase: new URL("https://notesmania.vercel.app"), // ⬅️ Use your deployed URL
+  openGraph: {
+    images: [
+      {
+        url: "/notesmania-logo.png", // relative path will now resolve properly
         width: 1200,
         height: 630,
         alt: "Notes Mania Preview",
       },
-    ]
-  }
+    ],
+  },
 };
+
 
 export default function RootLayout({
   children,

@@ -8,7 +8,11 @@ import {
 import { PlaceholdersAndVanishInput } from "@/components/ui/placeholder-and-vanish-input";
 import { Cover } from "@/components/ui/cover";
 import { StarIcon } from "lucide-react";
-
+import { useCreateQueryMutation } from "@/state/Api/queries";
+import { useSelector } from "react-redux";
+import { themeStatetype } from "@/state/Global";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 const faqData = [
     {
         question: "What is Notes Mania?",
@@ -44,10 +48,47 @@ const placeholders = [
     "Is my data secure?",
 ];
 export function FAQSection() {
+
+    const isAuthenticated = useSelector((state: { global: themeStatetype }) => state.global.isAuthenticated)
+    const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
     const [searchTerm, setSearchTerm] = useState("");
-    const handleChange=(e:React.ChangeEvent<HTMLInputElement>)=>{
+    const router = useRouter()
+    const [createQueries] = useCreateQueryMutation()
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSearchTerm(e.target.value)
     }
+
+    const handleSubmit = () => {
+        if (searchTerm.trim() === "") {
+            return toast.info("Message is empty")
+        }
+        if (!isAuthenticated) {
+
+            return toast("You have not logged in yet", {
+                description: (
+                    <span className="text-gray-800 dark:text-gray-200">
+                        Login or create new account to send your feedback
+                    </span>
+                ),
+                action: {
+                    label: "Login",
+                    onClick: () => router.push("/auth/login"),
+                },
+            })
+
+        }
+        toast.promise(
+            createQueries({ userId, Question: searchTerm }).unwrap(),
+            {
+                loading: 'Sending your query...',
+                success: (data) => data.error?"Failed to send query":"Query has been sent successfully.",
+                error: 'Failed to send query',
+            }
+        );
+        setSearchTerm("")
+    }
+
     const filteredFAQs = faqData.filter((faq) =>
         faq.question.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -70,6 +111,7 @@ export function FAQSection() {
             <PlaceholdersAndVanishInput
                 placeholders={placeholders}
                 onChange={handleChange}
+                onSubmit={handleSubmit}
             />
 
             <Accordion type="single" collapsible className="w-full space-y-2 min-h-90 mt-10">
