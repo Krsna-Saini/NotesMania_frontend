@@ -17,7 +17,7 @@ const Feature = ({ func }: {
     {
       image: "/doc.jpg",
       title: "Document Manager",
-      description: "Upload, organize, and access your notes, assignments, PDFs, and study materials — all in one secure place.",
+      description: "Upload, organize, and access your notes, assignments, PDFs, and study materials — all in one secured and well structured place.",
       link: "/docs"
     },
     {
@@ -30,7 +30,7 @@ const Feature = ({ func }: {
   const upliftClasses = [
     "-translate-y-0",
     "-translate-y-16",
-    "-translate-y-36",
+    "-translate-y-32",
   ];
 
   return (
