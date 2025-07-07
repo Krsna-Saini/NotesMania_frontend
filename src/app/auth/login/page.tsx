@@ -141,7 +141,6 @@ const Login = () => {
             }} className='text-pink-600 hover:underline cursor-pointer'>Sign Up
             </button>
           </p>
-
         </div>
       </div>
     </div>

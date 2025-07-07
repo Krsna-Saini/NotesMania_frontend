@@ -28,7 +28,7 @@ const Hero = ({ func }: {
                     </button>
                 </div>
                 <div className='w-full sm:block hidden relative h-fit scale-95 md:scale-[0.85] my-10  md:flex'>
-                    <Image src="/heroSection.png" height={2000} width={2000} alt='demo image' className='h-full rounded-4xl object-cover saturate-150 contrast-125  shadow-lg [box-shadow:0_0_80px_20px_rgba(260,260,260,0.85)] dark:[box-shadow:0_0_80px_20px_rgba(60,60,60,0.85)]' />
+                    <Image src="/heroSection.png" height={1200} width={1200} alt='demo image' className='h-full rounded-4xl object-cover saturate-150 contrast-125  shadow-lg [box-shadow:0_0_80px_20px_rgba(260,260,260,0.85)] dark:[box-shadow:0_0_80px_20px_rgba(60,60,60,0.85)]' />
                     <div className='absolute  rounded-4xl bottom-0 w-full h-30 md:h-[30rem] z-50 bg-gradient-to-t from-neutral-300/90 to-white/1 dark:from-neutral-800/90  dark:to-black/10'></div>
                 </div>
             </div>

@@ -7,35 +7,35 @@ const Testimonials = () => {
         {
             quote:
                 "Notes Mania has changed the way I study! Everything from uploading notes to collaborating with friends is super easy and organized.",
-            name: "Aarav Sharma",
+            name: "Narendra Modi",
             designation: "Student at IIT Bombay",
             src: "/review1.jpg",
         },
         {
             quote:
                 "The PDF editor and document manager are lifesavers during exam time. I can highlight, annotate, and keep everything in one place.",
-            name: "Riya Kapoor",
+            name: "Hitler Jod",
             designation: "Medical Student at AIIMS Delhi",
             src: "/review2.jpg",
         },
         {
             quote:
                 "We use Notes Mania in our study group to share class notes and assignments. It’s fast, clean, and super reliable!",
-            name: "Tanmay Gupta",
-            designation: "Engineering Student at NIT Trichy",
+            name: "Abby Rose",
+            designation: "Engineering Student at MIT",
             src: "/review3.jpg",
         },
         {
             quote:
                 "As a teacher, Notes Mania makes it super easy to distribute study materials and keep track of class notes. Love the simplicity!",
-            name: "Nisha Verma",
-            designation: "Physics Professor at Delhi University",
+            name: "Sam Walsh",
+            designation: "Physics Professor at Stanford University",
             src: "/review4.jpg",
         },
         {
             quote:
                 "With Notes Mania, I can finally keep my handwritten and digital notes in sync. It’s like having a smart study assistant!",
-            name: "Mehul Jain",
+            name: "Anya Fojer",
             designation: "UPSC Aspirant, Delhi",
             src: "/review5.jpg",
         },
