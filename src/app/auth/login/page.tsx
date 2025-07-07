@@ -7,7 +7,6 @@ import { cn, UserType } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { useLoginMutation } from '@/state/Api/user/api'
 import { toast } from 'sonner'
-import { Button } from "@/components/ui/stateful-button";
 
 type LoginResponse = {
   data: {
@@ -26,49 +25,39 @@ const Login = () => {
   const dispatch = useDispatch()
 
   // function to handle login
-  const handleLogin = async(e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-    e.preventDefault()
-    setLoading(true)
-
-    // checking Edge cases
     if (!email || !password) {
-      toast.info('Email and password are required')
-      setLoading(false)
-      return
+      toast.info('Email and password are required');
+      return;
     }
-     await new Promise(resolve=>{
-      setTimeout(() => {
-        resolve("done working")
-      }, 4000);
-     })
-    // api call for login
-    Login({ email, password })
-      .unwrap()
-      .then((response: LoginResponse) => {
-        if (response.data) {
 
-          const user = response.data.authenticateUser
+    setLoading(true);
 
-          // saving userInformation 
-          dispatch(setUser({ ...user, createdAt: user.createdAt.toString() }))
-          dispatch(setIsAuthenticated(true))
+    const loginPromise = Login({ email, password }).unwrap();
 
-          toast.success("login sucessfully")
-          router.push('/')
-        }
-        else {
-          // Error Message
-          toast.error("Either email or password is not correct")
+    toast.promise(
+      loginPromise,
+      {
+        loading: 'Logging in...',
+        success: (response: LoginResponse) => {
+          if (response.data) {
+            const user = response.data.authenticateUser;
 
-        }
-      })
-      .catch((error) => {
-        toast.error("Some error has occured!")
-        console.error('Login failed:', error)
-      })
-      .finally(() => setLoading(false))
-  }
+            dispatch(setUser({ ...user, createdAt: user.createdAt.toString() }));
+            dispatch(setIsAuthenticated(true));
+
+            router.push('/');
+            return 'Login successful';
+          } else {
+            return 'Either email or password is not correct';
+          }
+        },
+        error: (err) => err?.message || 'Some error has occurred!',
+      }
+    )
+  };
 
   return (
     <div className="w-screen h-screen bg-gradient-to-br from-purple-700 via-pink-500 to-rose-500 flex items-center justify-center px-4">
@@ -82,13 +71,13 @@ const Login = () => {
         </div>
 
         {/* Login form */}
-        <div className="w-full md:w-1/2 p-10 flex flex-col justify-center text-black bg-gray-50">
+        <form onSubmit={handleLogin} className="w-full md:w-1/2 p-10 flex flex-col justify-center text-black bg-gray-50">
           <h2 className="text-3xl font-bold text-center text-gray-800 mb-6">User Login</h2>
           <div className="space-y-6">
 
             {/* mail input section */}
-            <div className="relative">
-              <Mail className="absolute top-3 left-3 text-gray-400" />
+            <div className="relative flex items-center">
+              <Mail className="absolute left-3 text-gray-400" />
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -100,8 +89,8 @@ const Login = () => {
             </div>
 
             {/* password input section */}
-            <div className="relative">
-              <Lock className="absolute top-3 left-3 text-gray-400" />
+            <div className="relative flex items-center">
+              <Lock className="absolute left-3 text-gray-400" />
               <input
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -118,16 +107,17 @@ const Login = () => {
             </div>
 
             {/* submit button */}
-            <Button
+            <button
+              type='submit'
               onClick={handleLogin}
               disabled={loading || !email || !password}
               className={cn(
-                'mx-auto bg-gradient-to-r hover:border-purple-50 from-purple-600 to-pink-500 text-white rounded-lg hover:from-purple-700 hover:to-pink-600',
+                'w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white py-2 rounded-lg hover:from-purple-700 hover:to-pink-600 transition duration-300 flex items-center justify-center',
                 (loading || !email || !password) && 'opacity-50 cursor-not-allowed'
               )}
             >
-              login
-            </Button>
+              Login
+            </button>
 
 
           </div>
@@ -136,12 +126,16 @@ const Login = () => {
           <p className='mt-6 text-center text-gray-500'>
             Don&apos;t have an account?{' '}
 
-            <button onClick={() => {
+            <button 
+            type='button'
+            onClick={() => {
               router.push('/auth/signup')
-            }} className='text-pink-600 hover:underline cursor-pointer'>Sign Up
+            }}
+            className='text-pink-600 hover:underline cursor-pointer'>
+              Sign Up
             </button>
           </p>
-        </div>
+        </form>
       </div>
     </div>
   )

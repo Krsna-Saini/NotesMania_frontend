@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import React, { useState } from 'react'
@@ -5,7 +6,6 @@ import { User, Mail, Lock } from 'lucide-react'
 import { useSignupMutation } from '@/state/Api/user/api'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/stateful-button'
 
 const Signup = () => {
   // Form input states
@@ -47,21 +47,30 @@ const Signup = () => {
     setLoading(true)
 
     try {
-      const result = await signup({ username, email, password }).unwrap()
+      const resultPromise = signup({ username, email, password });
 
-      if (result?.data) {
-        toast.success('Registration successful')
-        router.push('/auth/login')
-      } else {
-        toast.error(result?.errors?.[0]?.message || 'Registration failed. Please try again.')
-      }
+      toast.promise(
+        resultPromise,
+        {
+          loading: 'Registering...',
+          success: (result:any) => {
+            if (result?.data?.data) {
+              router.push('/auth/login');
+              return 'Registration successful';
+            } else {
+              return(result?.data?.errors[0]?.message || 'Registration failed. Please try again.');
+            }
+          },
+          error: (err) => err.message || 'An unexpected error occurred.',
+        }
+      );
     } catch (error) {
-      console.error('Registration error:', error)
-      toast.error('An unexpected error occurred.')
+      console.error('Registration error:', error);
+      // No need for toast here — already handled in toast.promise's error
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="w-screen h-screen bg-gradient-to-br from-purple-700 via-pink-500 to-rose-500 flex items-center justify-center px-4">
@@ -79,8 +88,8 @@ const Signup = () => {
 
           <div className="space-y-6">
             {/* Username input */}
-            <div className="relative">
-              <User className="absolute top-3 left-3 text-gray-400" />
+            <div className="relative flex items-center">
+              <User className="absolute left-3 text-gray-400" />
               <input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -92,8 +101,8 @@ const Signup = () => {
             </div>
 
             {/* Email input */}
-            <div className="relative">
-              <Mail className="absolute top-3 left-3 text-gray-400" />
+            <div className="relative flex items-center">
+              <Mail className="absolute left-3 text-gray-400" />
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -105,8 +114,8 @@ const Signup = () => {
             </div>
 
             {/* Password input */}
-            <div className="relative">
-              <Lock className="absolute top-3 left-3 text-gray-400" />
+            <div className="relative flex items-center">
+              <Lock className="absolute left-3 text-gray-400" />
               <input
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -118,13 +127,13 @@ const Signup = () => {
             </div>
 
             {/* Submit button */}
-            <Button
+            <button
               disabled={loading}
               onClick={handleRegister}
-              className='mx-auto bg-gradient-to-r from-purple-600 to-pink-500 text-white hover:from-purple-700 hover:to-pink-600'
+              className='w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white py-2 rounded-lg hover:from-purple-700 hover:to-pink-600 transition duration-300 flex items-center justify-center'
             >
-              {loading ? 'Registering...' : 'Register'}
-            </Button>
+              Register
+            </button>
           </div>
 
           {/* Navigation to login page */}
