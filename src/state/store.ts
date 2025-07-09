@@ -9,6 +9,7 @@ import { graphqlGroupApi } from './Api/group/api';
 import { graphqlAi_AssitanceApi } from './Api/ai-assistant/api';
 import { graphqlattachment } from './Api/attachment/api';
 import { graphqlQueryApi } from './Api/queries';
+import { graphqlBlogApi } from './Api/blog';
 // Combine reducers
 const rootReducer = combineReducers({
   [graphqlAi_AssitanceApi.reducerPath]: graphqlAi_AssitanceApi.reducer,
@@ -16,6 +17,7 @@ const rootReducer = combineReducers({
   [graphqlGroupApi.reducerPath]: graphqlGroupApi.reducer,
   [graphqlattachment.reducerPath]: graphqlattachment.reducer,
   [graphqlQueryApi.reducerPath]:graphqlQueryApi.reducer,
+  [graphqlBlogApi.reducerPath]:graphqlBlogApi.reducer,
   global: reducer, // this will be persisted
 });
 
@@ -39,6 +41,7 @@ export const store = configureStore({
       graphqlGroupApi.middleware,
       graphqlattachment.middleware,
       graphqlQueryApi.middleware,
+      graphqlBlogApi.middleware,
     ),
 });
 

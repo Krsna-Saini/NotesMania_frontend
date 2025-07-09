@@ -323,6 +323,25 @@ export type Attachment = {
     }[];
   } | null;
 };
+
+export interface Iblog {
+    _id:string,
+    creator:UserType,
+    coverImage:AttachmentType,
+    tags?:[string],
+    heading:string,
+    content:string,
+    externalLinks?:[{
+        link:string,
+        linkTitle?:string
+    }],
+    visitors?:[{
+        user:UserType,
+        visitedAt?:Date
+    }],
+    createdAt:Date
+}
+
 export const getIconFromFileType = (
     fileType: string
 ): { image: string; format: string } => {
