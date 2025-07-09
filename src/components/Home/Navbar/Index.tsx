@@ -16,11 +16,12 @@ import { toggleDarkMode, logout } from "@/state/Global"
 import { themeStatetype } from "@/state/Global"
 import { useRouter } from "next/navigation"
 import { ReactNode, useState } from "react"
-import { ChevronDown, FileArchive, Moon, Notebook, Sparkles, Sun } from "lucide-react"
+import { BookOpen, ChevronDown, FileArchive, Moon, Notebook, Sparkles, Sun } from "lucide-react"
 import { toast } from "sonner"
 import type { LucideProps } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion"
 import Link from "next/link"
+
 const CustomNavbar = () => {
     const dispatch = useDispatch()
     const router = useRouter()
@@ -175,93 +176,112 @@ const CustomNavbar = () => {
 export default CustomNavbar
 
 const FeatureComponent = () => {
-
-    const router = useRouter()
+    const router = useRouter();
     const [ShowFeature, setShowFeatures] = useState(false);
     const [showFeatureId, setShowFeatureId] = useState<NodeJS.Timeout | null>(null);
-    const toggleShowFeature = () => {
-        setShowFeatures(!ShowFeature)
-    }
+
+    const toggleShowFeature = () => setShowFeatures(prev => !prev);
 
     const handleMouseLeave = () => {
         if (window.innerWidth >= 768) {
-            const Id = setTimeout(() => {
-                setShowFeatures(false);
-            }, 200);
+            const Id = setTimeout(() => setShowFeatures(false), 200);
             setShowFeatureId(Id);
         }
-    }
+    };
 
     const handleMouseEnter = () => {
         if (window.innerWidth >= 768) {
             if (showFeatureId) {
-                clearTimeout(showFeatureId)
+                clearTimeout(showFeatureId);
                 setShowFeatureId(null);
             }
             setShowFeatures(true);
         }
-    }
+    };
+
+    const FeatureData = [
+        {
+            heading: "Docs",
+            subHeading: "Upload and download docs",
+            Icon: Notebook,
+            action: () => {
+                router.push("/docs");
+                setShowFeatures(false);
+            },
+            buttonText: "Visit Now",
+        },
+        {
+            heading: "Upgrade",
+            subHeading: "Upgrade to advanced features",
+            Icon: Sparkles,
+            action: () => {
+                router.push("/upgrade");
+                setShowFeatures(false);
+            },
+            buttonText: "Upgrade",
+        },
+        {
+            heading: "PDF Editor",
+            subHeading: "Edit your PDF while reading",
+            Icon: FileArchive,
+            action: () => toast.info("Coming soon! We're working on this feature"),
+            buttonText: "Checkout",
+        },
+        {
+            heading: "Blogs",
+            subHeading: "Read articles & tutorials",
+            Icon: BookOpen,
+            action: () => {
+                router.push("/blogs");
+                setShowFeatures(false);
+            },
+            buttonText: "Explore",
+        },
+    ];
+
     return (
         <div
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             onClick={toggleShowFeature}
-            className="relative flex flex-col md:items-center  "
+            className="relative flex flex-col md:items-center"
         >
             <button className="flex items-center text-neutral-700 dark:text-white gap-0.5 md:p-2 rounded dark:hover:bg-neutral-800 hover:bg-gray-100">
                 <span>Features</span>
-                <ChevronDown size={16} className={`${ShowFeature && "rotate-180"} transition-all duration-500`} />
+                <ChevronDown size={16} className={`${ShowFeature ? "rotate-180" : ""} transition-all duration-500`} />
             </button>
+
             <AnimatePresence>
-                {
-                    ShowFeature && (
-                        <motion.div
-                            onMouseEnter={handleMouseEnter}
-                            onMouseLeave={handleMouseLeave}
-                            animate={
-                                { opacity: 1 }
-                            }
-                            className="absolute w-80 z-50 mt-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full ">
-
+                {ShowFeature && (
+                    <motion.div
+                        onMouseEnter={handleMouseEnter}
+                        onMouseLeave={handleMouseLeave}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute w-80 z-50 mt-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full"
+                    >
+                        {FeatureData.map((item, index) => (
                             <FeatureComponentItem
-                                func={() => {
-                                    router.push("/docs")
-                                    setShowFeatures(false);
-                                }}
-                                Icon={Notebook}
-                                heading={"Docs"}
-                                subHeading="Upload and dowload docs"
+                                key={index}
+                                func={item.action}
+                                Icon={item.Icon}
+                                heading={item.heading}
+                                subHeading={item.subHeading}
                             >
-                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-neutral-200 dark:bg-accent text-xs ">Visit Now</button>
+                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-neutral-200 dark:bg-accent text-xs">
+                                    {item.buttonText}
+                                </button>
                             </FeatureComponentItem>
-
-                            <FeatureComponentItem
-                                func={() => {
-                                    router.push("/upgrade")
-                                    setShowFeatures(false);
-                                }}
-                                Icon={Sparkles}
-                                heading={"Upgrade"}
-                                subHeading="Upgrade to Advance feature"
-                            >
-                                <button className="p-1 px-2 bg-gray-100 border-gray-600 rounded-full border dark:border-neutral-200 dark:bg-accent text-xs ">Upgrade</button>
-                            </FeatureComponentItem>
-
-                            <FeatureComponentItem
-                                func={() => toast.info("Coming soon! We're working on this feature")}
-                                Icon={FileArchive}
-                                heading={"PDF Editor"}
-                                subHeading="Edit your PDF while reading"
-                            >
-                                <button className="p-1 px-2 bg-gray-100 border-gray-600  rounded-full border dark:border-neutral-200 dark:bg-accent text-xs">Checkout</button>
-                            </FeatureComponentItem>
-                        </motion.div>
-                    )
-                }
+                        ))}
+                    </motion.div>
+                )}
             </AnimatePresence>
         </div>
-    )
-}
+    );
+};
+
+
 const FeatureComponentItem = ({ func, heading, subHeading, Icon, children }: {
     func?: () => void
     heading: string,
