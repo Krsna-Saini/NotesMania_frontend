@@ -10,7 +10,7 @@ interface getBlogs{
 
 
 
-const Backend_url="http://localhost:4000"
+const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
@@ -53,6 +53,12 @@ export const graphqlBlogApi = createApi({
                   }
                   visitedAt
                 }
+                views {
+                  user {
+                    _id
+                  }
+                  viewedAt
+                }
                 createdAt
               }
             }
@@ -75,8 +81,37 @@ export const graphqlBlogApi = createApi({
                 tags
                 content
                 creator {
+                  _id
                   username
+                  email
+                  profileImageUrl
                 }
+                coverImage {
+                  fileUrl
+                }
+                externalLinks{
+                    link,
+                    linkTitle
+                }
+                visitors {
+                  user {
+                    _id
+                    username
+                    email 
+                    profileImageUrl
+                  }
+                  visitedAt
+                }
+                views {
+                  user {
+                    _id
+                    username
+                    email 
+                    profileImageUrl
+                  }
+                  viewedAt
+                }
+                createdAt
               }
             }
           `,

@@ -335,10 +335,14 @@ export interface Iblog {
         link:string,
         linkTitle?:string
     }],
-    visitors?:[{
+    visitors:[{
         user:UserType,
-        visitedAt?:Date
+        visitedAt:Date
     }],
+    views:[{
+        user:UserType,
+        viewedAt:Date
+    }]
     createdAt:Date
 }
 
