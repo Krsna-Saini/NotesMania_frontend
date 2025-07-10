@@ -56,12 +56,17 @@ const Signup = () => {
           success: (result:any) => {
             if (result?.data?.data) {
               router.push('/auth/login');
+              setLoading(false);
               return 'Registration successful';
             } else {
+              setLoading(false);
               return(result?.data?.errors[0]?.message || 'Registration failed. Please try again.');
             }
           },
-          error: (err) => err.message || 'An unexpected error occurred.',
+          error: (err) => {
+            setLoading(false);
+            return err.message || 'An unexpected error occurred.',
+          }
         }
       );
     } catch (error) {

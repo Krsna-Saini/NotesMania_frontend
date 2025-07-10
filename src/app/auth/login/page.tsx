@@ -47,14 +47,18 @@ const Login = () => {
 
             dispatch(setUser({ ...user, createdAt: user.createdAt.toString() }));
             dispatch(setIsAuthenticated(true));
-
+            setLoading(false);
             router.push('/');
             return 'Login successful';
           } else {
+            setLoading(false);
             return 'Either email or password is not correct';
           }
         },
-        error: (err) => err?.message || 'Some error has occurred!',
+        error: (err) => {
+          setLoading(false);
+          return err?.message || 'Some error has occurred!'
+        }
       }
     )
   };
