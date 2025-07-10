@@ -65,7 +65,7 @@ const Signup = () => {
           },
           error: (err) => {
             setLoading(false);
-            return err.message || 'An unexpected error occurred.',
+            return err.message || 'An unexpected error occurred.'
           }
         }
       );
