@@ -1,5 +1,5 @@
 "use client"
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { PlaceholdersAndVanishInput } from '@/components/ui/placeholder-and-vanish-input'
 import { Cover } from '@/components/ui/cover';
 import { toast } from 'sonner';
@@ -42,11 +42,6 @@ const Blog = () => {
         const visitors2 = blog2.views.length;
         return visitors1 > visitors2 ? -1 : visitors1 < visitors2 ? 1 : 0;
     });
-
-    // Optional till page is completed
-    useEffect(() => {
-        toast.info("🚧 This page is under construction");
-    }, []);
 
     const [showData, setShowData] = useState<Iblog | null>(null);
     const [searchQuery, setSearchQuery] = useState("")
