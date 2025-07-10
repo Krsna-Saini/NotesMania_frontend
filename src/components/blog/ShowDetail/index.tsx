@@ -20,7 +20,7 @@ const ShowDetails = ({ showData, onClose }: {
                 </div>
                 <div className='flex relative md:flex-row flex-col gap-3'>
                     <div className=' h-fit'>
-                        <img src={showData.coverImage.fileUrl} height={600} width={600} alt="coverImage" className='object-cover min-w-80 md:min-w-90 h-full rounded-2xl' />
+                        <img src={showData.coverImage.fileUrl} height={600} width={600} alt="coverImage" className='object-cover min-w-80 md:min-w-90 max-h-[50vh] md:max-h-[70vh] h-full rounded-2xl' />
                     </div>
                     <div className='flex flex-col space-y-5 relative'>
                         <div className="flex flex-row items-center space-x-2 z-10">
