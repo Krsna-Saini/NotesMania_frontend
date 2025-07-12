@@ -5,7 +5,7 @@ import {
   Mail, User, Info, Image,
 } from 'lucide-react';
 import { UpdateProfileDialog } from '@/components/Multipurpose/updateProfile';
-// import { ChartAreaInteractive } from '@/components/blog/AreaChart'
+import { ChartAreaInteractive } from '@/components/blog/AreaChart'
 import { useGetBlogsByUserQuery } from '@/state/Api/blog'
 export default function ProfilePage() {
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
@@ -68,6 +68,7 @@ export default function ProfilePage() {
             {user.description || 'This user hasn’t written anything about themselves yet. Be the first to know when they do!'}
           </p>
         </div>
+        <ChartAreaInteractive/>
       </div>
     </div>
   );
