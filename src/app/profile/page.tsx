@@ -2,7 +2,7 @@
 import { useSelector } from 'react-redux';
 import { themeStatetype } from '@/state/Global';
 import {
-  Mail, User, Info, Image, Calendar, Users, FileText
+  Mail, User, Info, Image,
 } from 'lucide-react';
 import { UpdateProfileDialog } from '@/components/Multipurpose/updateProfile';
 // import { ChartAreaInteractive } from '@/components/blog/AreaChart'
@@ -30,7 +30,7 @@ export default function ProfilePage() {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-gray-700">
-                <Image className="w-10 h-10 text-gray-500" />
+                <Image   className="w-10 h-10 text-gray-500" />
               </div>
             )}
           </div>
@@ -67,25 +67,6 @@ export default function ProfilePage() {
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
             {user.description || 'This user hasn’t written anything about themselves yet. Be the first to know when they do!'}
           </p>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-          <div className="bg-gradient-to-br from-purple-200 via-white to-blue-200  rounded-xl p-6 shadow-lg">
-            <Users className="mx-auto text-blue-500 w-6 h-6" />
-            <h3 className="text-lg font-semibold mt-2 text-gray-800 ">Followers</h3>
-            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">120</p>
-          </div>
-          <div className="bg-gradient-to-br from-purple-200 via-white to-blue-200  rounded-xl p-6 shadow-lg">
-            <FileText className="mx-auto text-purple-500 w-6 h-6" />
-            <h3 className="text-lg font-semibold mt-2 text-gray-800 ">Posts</h3>
-            <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">34</p>
-          </div>
-          <div className="bg-gradient-to-br from-purple-200 via-white to-blue-200  rounded-xl p-6 shadow-lg">
-            <Calendar className="mx-auto text-green-500 w-6 h-6" />
-            <h3 className="text-lg font-semibold mt-2 text-gray-800">Joined</h3>
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">Apr 2024</p>
-          </div>
         </div>
       </div>
     </div>
