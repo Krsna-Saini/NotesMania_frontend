@@ -5,7 +5,7 @@ import {
   Mail, User, Info, Image, Calendar, Users, FileText
 } from 'lucide-react';
 import { UpdateProfileDialog } from '@/components/Multipurpose/updateProfile';
-import { ChartAreaInteractive } from '@/components/blog/AreaChart'
+// import { ChartAreaInteractive } from '@/components/blog/AreaChart'
 import { useGetBlogsByUserQuery } from '@/state/Api/blog'
 export default function ProfilePage() {
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
@@ -13,6 +13,7 @@ export default function ProfilePage() {
     data,
     error
   } = useGetBlogsByUserQuery(user.id)
+  console.log(data,error);
   return (
     <div className="min-h-screen absolute top-0 w-full bg-gradient-to-br from-blue-100 via-white to-purple-100 dark:from-gray-900 dark:via-gray-800 dark:to-black flex justify-center px-4 py-20">
       <div className="w-full max-w-5xl bg-white dark:bg-gray-900/60 backdrop-blur-lg border border-gray-300 dark:border-gray-700 rounded-3xl shadow-2xl px-8 py-12 flex flex-col gap-12 transition-all">
