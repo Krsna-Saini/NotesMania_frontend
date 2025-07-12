@@ -57,6 +57,7 @@ const Login = () => {
         },
         error: (err) => {
           setLoading(false);
+          console.log(err)
           return err?.message || 'Some error has occurred!'
         }
       }
@@ -122,8 +123,6 @@ const Login = () => {
             >
               Login
             </button>
-
-
           </div>
 
           {/* Register Navigator */}
