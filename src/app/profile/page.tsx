@@ -10,16 +10,10 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
-import { useEffect} from 'react';
 import { useSearchParams } from 'next/navigation';
-import { toast } from 'sonner';
 import { ProfileHeader } from '@/components/profile/user-profile-header';
 import ProfileCard from '@/components/profile/profile-card';
 export default function ProfilePage() {
-
-  useEffect(() => {
-    toast.info("This page is under construction")
-  }, [])
 
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
   const searchParams = useSearchParams();
