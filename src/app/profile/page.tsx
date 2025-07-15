@@ -10,7 +10,7 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
-import { useEffect, useState } from 'react';
+import { useEffect} from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { ProfileHeader } from '@/components/profile/user-profile-header';
@@ -22,7 +22,6 @@ export default function ProfilePage() {
   }, [])
 
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
-  const [isOpen, setIsOpen] = useState<boolean>(true)
   const searchParams = useSearchParams();
   const blogId = String(searchParams.get("id"));
 
@@ -35,7 +34,6 @@ export default function ProfilePage() {
   )
   const {
     data,
-    isLoading
   } = useGetBlogsByUserQuery(user.id);
 
   const BlogArray = data?.data?.getBlogsByUser;
