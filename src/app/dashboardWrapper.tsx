@@ -19,7 +19,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const ExcludedNavigationBarPages = ["/login", "/register", "/forgot-password", "/reset-password", '/chat'];
 
   // Check if the pathname matches any of the excluded pages or starts with '/share/'
-  const showNavbar = ExcludedNavigationBarPages.some(page => pathname.startsWith(page)) || pathname.startsWith('/groups') || pathname.startsWith("/share/") || pathname.startsWith("/auth");
+  const showNavbar = ExcludedNavigationBarPages.some(page => pathname.startsWith(page)|| pathname.startsWith('/groups') || pathname.startsWith("/share/") || pathname.startsWith("/auth") || pathname.startsWith("/profile"));
 
   React.useEffect(() => {
     if (darkmode) {

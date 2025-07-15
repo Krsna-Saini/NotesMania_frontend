@@ -2,19 +2,23 @@
 import { Iblog } from '@/lib/utils';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-interface getBlogs{
-    data:{
-        getBlogs:[Iblog]
-    }
+interface getBlogs {
+  data: {
+    getBlogs: [Iblog]
+  }
+}
+interface getBlogsByUser {
+  data: {
+    getBlogsByUser: [Iblog]
+  }
 }
 
 
-
-const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
-     baseUrl: `${Backend_url}/graphql`,
+    baseUrl: `${Backend_url}/graphql`,
     prepareHeaders: (headers) => {
       headers.set('Content-Type', 'application/json');
       return headers;
@@ -68,7 +72,7 @@ export const graphqlBlogApi = createApi({
     }),
 
     // 2. Get Blogs by User
-    getBlogsByUser: builder.query({
+    getBlogsByUser: builder.query<getBlogsByUser,string>({
       query: (userId: string) => ({
         url: '',
         method: 'POST',
@@ -76,6 +80,52 @@ export const graphqlBlogApi = createApi({
           query: `
             query GetBlogsByUser($userId: ID!) {
               getBlogsByUser(userId: $userId) {
+                _id
+                heading
+                tags
+                content
+                creator {
+                  _id
+                  username
+                  email
+                  profileImageUrl
+                }
+                coverImage {
+                  fileUrl
+                }
+                externalLinks{
+                    link,
+                    linkTitle
+                }
+                visitors {
+                  user {
+                    _id
+                  }
+                  visitedAt
+                }
+                views {
+                  user {
+                    _id
+                  }
+                  viewedAt
+                }
+                createdAt
+              }
+            }
+          `,
+          variables: { userId },
+        },
+      }),
+    }),
+    // 3. Get blog by Id
+    getBlogsById: builder.query({
+      query: (blogId: string) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            query GetBlogsById($blogId: ID!) {
+              getBlogById(blogId: $blogId) {
                 _id
                 heading
                 tags
@@ -115,12 +165,11 @@ export const graphqlBlogApi = createApi({
               }
             }
           `,
-          variables: { userId },
+          variables: { blogId },
         },
       }),
     }),
-
-    // 3. Create Blog
+    // 4. Create Blog
     createBlog: builder.mutation({
       query: (body) => ({
         url: '',
@@ -139,7 +188,7 @@ export const graphqlBlogApi = createApi({
       }),
     }),
 
-    // 4. Handle Visitor
+    // 5. Handle Visitor
     handleVisitor: builder.mutation({
       query: ({ visitor, blogId }) => ({
         url: '',
@@ -163,7 +212,7 @@ export const graphqlBlogApi = createApi({
       }),
     }),
 
-    // 5. Delete Blog
+    // 6. Delete Blog
     handleDeleteBlog: builder.mutation({
       query: (blogId: string) => ({
         url: '',
@@ -184,6 +233,7 @@ export const graphqlBlogApi = createApi({
 });
 
 export const {
+  useGetBlogsByIdQuery,
   useGetBlogsQuery,
   useGetBlogsByUserQuery,
   useCreateBlogMutation,

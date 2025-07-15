@@ -8,7 +8,7 @@ interface CustomSwitchProps {
 
 const CustomSwitch: React.FC<CustomSwitchProps> = ({ checked, onChange, id }) => {
   return (
-    <button
+    <div
       id={id}
       role="switch"
       aria-checked={checked}
@@ -23,7 +23,7 @@ const CustomSwitch: React.FC<CustomSwitchProps> = ({ checked, onChange, id }) =>
         className={`inline-block h-3 w-3 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out
       ${checked ? "translate-x-4" : "translate-x-0"}`}
       />
-    </button>
+    </div>
   );
 };
 

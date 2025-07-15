@@ -1,75 +1,87 @@
 'use client';
 import { useSelector } from 'react-redux';
 import { themeStatetype } from '@/state/Global';
+import { useGetBlogsByIdQuery, useGetBlogsByUserQuery } from '@/state/Api/blog'
+import { AppSidebar } from "@/components/profile/Sidebar/app-sidebar"
+import { ChartAreaInteractive } from "@/components/profile/chart/chart-area-interactive"
+import { SectionCards } from "@/components/profile/section-card/section-cards"
+import { SiteHeader } from "@/components/profile/document-header/site-header"
 import {
-  Mail, User, Info, Image,
-} from 'lucide-react';
-import { UpdateProfileDialog } from '@/components/Multipurpose/updateProfile';
-import { ChartAreaInteractive } from '@/components/blog/AreaChart'
-import { useGetBlogsByUserQuery } from '@/state/Api/blog'
+  SidebarInset,
+  SidebarProvider,
+} from "@/components/ui/sidebar"
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { ProfileHeader } from '@/components/profile/user-profile-header';
+import ProfileCard from '@/components/profile/profile-card';
 export default function ProfilePage() {
+
+  useEffect(() => {
+    toast.info("This page is under construction")
+  }, [])
+
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
+  const [isOpen, setIsOpen] = useState<boolean>(true)
+  const searchParams = useSearchParams();
+  const blogId = String(searchParams.get("id"));
+
+  const {
+    data: blogData,
+    error: blogError
+  } = useGetBlogsByIdQuery(blogId, {
+    skip: !blogId
+  }
+  )
   const {
     data,
-    error
-  } = useGetBlogsByUserQuery(user.id)
-  console.log(data,error);
+    isLoading
+  } = useGetBlogsByUserQuery(user.id);
+
+  const BlogArray = data?.data?.getBlogsByUser;
+
+  const totalViews = BlogArray?.reduce((sum, item) => {
+    return sum + item.views.length
+  }, 0) || 0;
+
+  const totalVisitors = BlogArray?.reduce((sum, item) => {
+    return sum + item.visitors.length
+  }, 0) || 0;
+
+  const totalBlogs = BlogArray?.length || 0;
+
+
+  console.log(totalBlogs, totalVisitors, totalViews, blogData, blogError);
   return (
-    <div className="min-h-screen absolute top-0 w-full bg-gradient-to-br from-blue-100 via-white to-purple-100 dark:from-gray-900 dark:via-gray-800 dark:to-black flex justify-center px-4 py-20">
-      <div className="w-full max-w-5xl bg-white dark:bg-gray-900/60 backdrop-blur-lg border border-gray-300 dark:border-gray-700 rounded-3xl shadow-2xl px-8 py-12 flex flex-col gap-12 transition-all">
+    <div className="min-h-screen absolute top-0 w-full flex justify-center">
 
-        {/* Top Section */}
-        <div className="flex flex-col md:flex-row items-center gap-10">
-          {/* Profile Image */}
-          <div className="w-44 h-44 rounded-full overflow-hidden border-4 border-blue-500 shadow-xl">
-            {user.profileImageUrl ? (
-              <img
-                src={user.profileImageUrl}
-                alt="Profile"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-gray-700">
-                <Image   className="w-10 h-10 text-gray-500" />
-              </div>
-            )}
+      <SidebarProvider
+        style={
+          {
+            "--sidebar-width": "calc(var(--spacing) * 72)",
+            "--header-height": "calc(var(--spacing) * 12)",
+          } as React.CSSProperties
+        }
+      >
+        <AppSidebar variant="inset" />
+        <SidebarInset>
+          <ProfileHeader />
+          <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+            <ProfileCard />
           </div>
-
-          {/* User Info */}
-          <div className="flex-1 text-center md:text-left space-y-3">
-            <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white flex justify-center md:justify-start items-center gap-2">
-              <User className="text-blue-500 w-6 h-6" />
-              {user.username || 'Unnamed Hero'}
-            </h1>
-            <p className="text-gray-600 dark:text-gray-300 flex justify-center md:justify-start items-center gap-2">
-              <Mail className="text-blue-400 w-5 h-5" />
-              {user.email || 'user@example.com'}
-            </p>
-            {user.description && (
-              <p className="text-gray-600 dark:text-gray-400 flex justify-center md:justify-start items-center gap-2">
-                <Info className="text-purple-400 w-5 h-5" />
-                {user.description}
-              </p>
-            )}
-            {/* Edit Button */}
-            <div className="pt-4 flex justify-center md:justify-start">
-              <UpdateProfileDialog />
+          <SiteHeader />
+          <div className="flex flex-1 flex-col">
+            <div className="@container/main flex flex-1 flex-col gap-2">
+              <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+                <SectionCards totalVisitors={totalVisitors} totalBlogs={totalBlogs} totalViews={totalViews} />
+                <div className="px-4 lg:px-6">
+                  <ChartAreaInteractive />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Divider */}
-        <div className="h-[1px] bg-gray-300 dark:bg-gray-700 w-full" />
-
-        {/* About Me */}
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">About Me</h2>
-          <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-justify">
-            {user.description || 'This user hasn’t written anything about themselves yet. Be the first to know when they do!'}
-          </p>
-        </div>
-        <ChartAreaInteractive/>
-      </div>
+        </SidebarInset>
+      </SidebarProvider>
     </div>
   );
 }

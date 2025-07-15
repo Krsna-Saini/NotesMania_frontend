@@ -19,14 +19,15 @@ const GroupDetail = () => {
   const { id } = useParams()
 
   // Fetch group data using the group ID
-  const { data, error,isLoading,isError, isFetching, refetch } = useGetGroupByIdQuery({ groupId: id ? String(id) : "" }, {
-    skip: !id, 
+  const { data, isLoading, isError, isFetching, refetch } = useGetGroupByIdQuery({ groupId: id ? String(id) : "" }, {
+    skip: !id || id === "_auto",
   })
+
   const GroupInfo = data?.data.getGroup
-  console.log(data,error)
+
   // Get current logged-in user
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
-  
+
   // UI state for toggling sections
   const [isChatOpen, setIsChatOpen] = useState(true)
   const [isFileOpen, setIsFileOpen] = useState(false)
@@ -36,7 +37,9 @@ const GroupDetail = () => {
   const [typingUsers, setTypingUsers] = useState<string[]>([])
   const [sendingMessage, setSendingMessage] = useState(false)
 
-  const typingMembers=GroupInfo?.members?.filter((member)=>(typingUsers.includes(member.member.id) && member.member.id!==userData.id))
+  // total member typing 
+  const typingMembers = GroupInfo?.members?.filter((member) => (typingUsers.includes(member.member.id) && member.member.id !== userData.id))
+
   // Determine screen size for responsive handling
   const isMobile = !useIsMobile()
 
@@ -49,7 +52,7 @@ const GroupDetail = () => {
       setIsChatOpen(!isChatOpen)
     }
   }
-  
+
   // Toggle File section
   const openFile = () => {
     if (isMobile && isChatOpen && !isFileOpen) {
@@ -65,7 +68,8 @@ const GroupDetail = () => {
     setTypingUsers(typingUser)
   }
 
-
+  // Handle invalid or error case
+  if (isError) return <div>Error</div>
 
   // Show a default screen when creating a new group (e.g., "_auto" route)
   if (id === "_auto") {
@@ -78,11 +82,10 @@ const GroupDetail = () => {
       </div>
     )
   }
-  // Handle invalid or error case
-  if (isError) return <div>Error</div>
-  
+
   return (
     <div className="h-full w-screen flex absolute top-0 bg-white dark:bg-neutral-900">
+      
       {/* Sidebar with group members */}
       <div className="h-full flex w-fill">
         <Sidebar
@@ -95,7 +98,9 @@ const GroupDetail = () => {
 
       {/* Main Chat Section */}
       <div className="w-full py-2 ml-1 bg-white dark:bg-neutral-900">
+
         {isLoading ? (
+
           // Loading skeleton while group data is fetching
           <div className="flex flex-col h-full w-full">
             <div className="w-full h-16 flex justify-between">
@@ -115,7 +120,9 @@ const GroupDetail = () => {
             <Skeleton className="h-full w-full m-2 mx-auto" />
           </div>
         ) : (
+
           <div className="flex flex-col relative h-full border rounded-lg shadow-md">
+
             {/* Real-time typing user updates */}
             <TypingUserSubscription groupId={String(id)} onTypingUser={handleTypingUser} />
 
@@ -136,7 +143,7 @@ const GroupDetail = () => {
             )}
 
             {/* Messages */}
-            <ChatBox typingMembers={typingMembers}  setSendingMessage={setSendingMessage} groupId={String(id)} />
+            <ChatBox typingMembers={typingMembers} setSendingMessage={setSendingMessage} groupId={String(id)} />
 
             {/* Message Input */}
             <div className="w-full flex items-center justify-center mb-2">
@@ -147,6 +154,7 @@ const GroupDetail = () => {
                 senderId={userData.id}
               />
             </div>
+
           </div>
         )}
       </div>
@@ -155,6 +163,7 @@ const GroupDetail = () => {
       <div className="h-full flex w-fit">
         <FileSidebar isOpen={isFileOpen} setIsOpen={openFile} />
       </div>
+
     </div>
   )
 }

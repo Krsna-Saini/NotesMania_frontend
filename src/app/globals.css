@@ -89,8 +89,6 @@ html {
   animation: scrollText 5s linear infinite alternate;
 }
 
-
-
 @keyframes typing {
   from { width: 0; }
   60% {width: 100%;}
