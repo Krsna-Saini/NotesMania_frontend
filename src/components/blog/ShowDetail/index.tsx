@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { X } from "lucide-react";
 import React from "react";
 import Markdown from "react-markdown";
+import { MarkdownClasses } from "@/lib/utils";
 const ShowDetails = ({ showData, onClose }: {
     showData: Iblog | null,
     onClose: () => void
@@ -52,7 +53,9 @@ const ShowDetails = ({ showData, onClose }: {
                                     }
                                 </div>
                                 <h1 className='text-xl md:text-3xl lg:text-5xl font-bold'>{showData.heading}</h1>
-                                <div className='text-base md:text-lg lg:text-xl dark:text-gray-200 text-neutral-800'><Markdown>{showData.content}</Markdown></div>
+                                <div className={MarkdownClasses}>
+                                    <Markdown>{showData.content}</Markdown>
+                                </div>
                             </div>
                             {showData.externalLinks && showData.externalLinks?.length > 0 && (
                                 <div>

@@ -7,7 +7,7 @@ import "katex/dist/katex.min.css";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { a11yDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { CheckCheckIcon, Clipboard, Cross, Pencil, Quote } from "lucide-react";
-import { MarddownClasses } from "@/lib/utils";
+import { MarkdownClasses } from "@/lib/utils";
 const MarkdownRenderer = ({
   pending,
   content,
@@ -80,7 +80,7 @@ const MarkdownRenderer = ({
       {/* ToolTip For Selected Text */}
       {tooltipPos && setSelectedTextForQuery && (
         <div
-          className="fixed w-fit text-white rounded text-sm shadow-lg z-10"
+          className="fixed w-fit text-white dark:text-black rounded text-sm shadow-lg z-10"
           style={{
             top: tooltipPos.top,
             left: tooltipPos.left,
@@ -94,7 +94,7 @@ const MarkdownRenderer = ({
       )}
 
       {/* Markdown Content */}
-      <div  className={MarddownClasses}>
+      <div  className={MarkdownClasses}>
         <ReactMarkdown
           remarkPlugins={[
             remarkGfm,

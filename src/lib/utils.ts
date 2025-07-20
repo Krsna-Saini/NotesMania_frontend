@@ -168,7 +168,7 @@ export const extensionMap = {
     // Default fallback
     "default": ""
 };
-export const MarddownClasses = `
+export const MarkdownClasses = `
   [&_p]:py-1
   [&_p]:leading-relaxed
   [&_p]:text-[15px]
