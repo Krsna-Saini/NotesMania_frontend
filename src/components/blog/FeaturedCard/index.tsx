@@ -14,7 +14,7 @@ const FeatureCard = ({ data, handleShowDetail }: {
             }}
             className='flex gap-3 cursor-pointer'
         >
-            <img src={data.coverImage.fileUrl} alt="" className='size-32 min-w-32 rounded-3xl' />
+            <img src={data.coverImage.fileUrl} alt="" className='size-32 min-w-32 object-center rounded-3xl' />
             <div className='flex flex-col space-y-3 py-2'>
                 <span className='text-sm text-neutral-800 dark:text-gray-200'>
                     {format(new Date(Number(data.createdAt)), "MMMM d, yyyy")}
