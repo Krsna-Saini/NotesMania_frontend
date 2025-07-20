@@ -4,7 +4,14 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 interface getBlogs {
   data: {
-    getBlogs: [Iblog]
+    getBlogs:{
+      blogs:[Iblog],
+      totalBlogs:number,
+      totalPages:number,
+      currentPage:number,
+      topViewed:[Iblog],
+      topVisited:[Iblog]
+    } 
   }
 }
 interface getBlogsByUser {
@@ -14,7 +21,7 @@ interface getBlogsByUser {
 }
 
 
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = "http://localhost:4000"
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
@@ -26,53 +33,124 @@ export const graphqlBlogApi = createApi({
   }),
   endpoints: (builder) => ({
     // 1. Get All Blogs
-    getBlogs: builder.query<getBlogs, void>({
-      query: () => ({
+    getBlogs: builder.query<getBlogs, { page: number }>({
+      query: ({ page }) => ({
         url: '',
         method: 'POST',
         body: {
           query: `
             query {
-              getBlogs {
-                _id
-                heading
-                tags
-                content
-                creator {
+              getBlogs(page: ${page}) {
+                blogs {
                   _id
-                  username
-                  email
-                  profileImageUrl
-                }
-                coverImage {
-                  fileUrl
-                }
-                externalLinks{
-                    link,
+                  heading
+                  tags
+                  content
+                  creator {
+                    _id
+                    username
+                    email
+                    profileImageUrl
+                  }
+                  coverImage {
+                    fileUrl
+                  }
+                  externalLinks {
+                    link
                     linkTitle
-                }
-                visitors {
-                  user {
-                    _id
                   }
-                  visitedAt
-                }
-                views {
-                  user {
-                    _id
+                  visitors {
+                    user {
+                      _id
+                    }
+                    visitedAt
                   }
-                  viewedAt
+                  views {
+                    user {
+                      _id
+                    }
+                    viewedAt
+                  }
+                  createdAt
                 }
-                createdAt
+                currentPage
+                totalPages
+                totalBlogs
+        
+                topViewed {
+                  _id
+                  heading
+                  tags
+                  content
+                  creator {
+                    _id
+                    username
+                    email
+                    profileImageUrl
+                  }
+                  coverImage {
+                    fileUrl
+                  }
+                  externalLinks {
+                    link
+                    linkTitle
+                  }
+                  visitors {
+                    user {
+                      _id
+                    }
+                    visitedAt
+                  }
+                  views {
+                    user {
+                      _id
+                    }
+                    viewedAt
+                  }
+                  createdAt
+                }
+        
+                topVisited {
+                   _id
+                  heading
+                  tags
+                  content
+                  creator {
+                    _id
+                    username
+                    email
+                    profileImageUrl
+                  }
+                  coverImage {
+                    fileUrl
+                  }
+                  externalLinks {
+                    link
+                    linkTitle
+                  }
+                  visitors {
+                    user {
+                      _id
+                    }
+                    visitedAt
+                  }
+                  views {
+                    user {
+                      _id
+                    }
+                    viewedAt
+                  }
+                  createdAt
+                }
               }
             }
-          `,
-        },
-      }),
+          `
+        }
+      })
     }),
 
     // 2. Get Blogs by User
-    getBlogsByUser: builder.query<getBlogsByUser,string>({
+    getBlogsByUser: builder.query<getBlogsByUser, string>({
       query: (userId: string) => ({
         url: '',
         method: 'POST',

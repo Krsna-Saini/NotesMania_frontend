@@ -13,6 +13,8 @@ import ShowDetails from '@/components/blog/ShowDetail';
 import FeatureCard from '@/components/blog/FeaturedCard';
 import { CreateBlogDialog } from '@/components/blog/CreateBlog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSearchParams } from 'next/navigation';
+import { BlogPagination } from '@/components/blog/pagination';
 const searchPlaceholders = [
     "Search notes, tips, and tricks...",
     "Looking for study hacks?",
@@ -24,28 +26,23 @@ const searchPlaceholders = [
     "How to organize your notes?",
 ];
 const Blog = () => {
-    const {
-        data,
-        isLoading
-    } = useGetBlogsQuery()
-    const blogdata = data?.data.getBlogs || [];
+    const searchParams = useSearchParams();
+    const page = parseInt(searchParams.get("page") || "1", 10);
     const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
-
-    const visitorSortedData = [...blogdata].sort((blog1, blog2) => {
-        const visitors1 = blog1.visitors.length;
-        const visitors2 = blog2.visitors.length;
-        return visitors1 > visitors2 ? -1 : visitors1 < visitors2 ? 1 : 0;
-    });
-
-    const viewsSortedData = [...blogdata].sort((blog1, blog2) => {
-        const visitors1 = blog1.views.length;
-        const visitors2 = blog2.views.length;
-        return visitors1 > visitors2 ? -1 : visitors1 < visitors2 ? 1 : 0;
-    });
 
     const [showData, setShowData] = useState<Iblog | null>(null);
     const [searchQuery, setSearchQuery] = useState("")
     const [handleVisitor] = useHandleVisitorMutation()
+    const {
+        data,
+        isLoading,
+        isFetching
+    } = useGetBlogsQuery({page})
+    const blogdata = data?.data?.getBlogs?.blogs || [];
+    const topVisited=data?.data?.getBlogs?.topVisited || [];
+    const topViewed=data?.data?.getBlogs?.topViewed || [];
+    const totalPages=data?.data?.getBlogs?.totalPages || 1;
+    const currentPage=data?.data?.getBlogs?.currentPage || 1;
 
     const handleShowDetail = (data: Iblog) => {
         setShowData(data);
@@ -100,11 +97,11 @@ const Blog = () => {
                     <HeadingComponent text="Study smarter, not harder." size='lg' bold={true} />
                     <div className='w-full grid md:grid-cols-2 place-items-center grid-cols-1 lg:grid-cols-3 gap-4 p-4'>
                         {
-                            isLoading ?
+                            isLoading || isFetching ?
                                 Array.from({ length: 6 }).map((_, index) => {
                                     return <LoadingCard key={index} />
                                 })
-                                : 
+                                :
                                 blogdata && blogdata.map((item, index) => {
                                     return (
                                         <CardComponent handleShowDetail={handleShowDetail} data={item} key={index} />
@@ -117,12 +114,12 @@ const Blog = () => {
                     <HeadingComponent text='Most Visited' size="md" />
                     <div className='flex flex-col gap-2 p-2'>
                         {
-                            isLoading ?
+                            isLoading || isFetching ?
                                 Array.from({ length: 3 }).map((_, index) => {
                                     return <LoadingFeatureCard key={index} />
-                                }) 
+                                })
                                 :
-                                visitorSortedData.length && visitorSortedData.slice(0, 3).map((item, index) => {
+                                topVisited.length && topVisited.map((item, index) => {
                                     return <FeatureCard handleShowDetail={handleShowDetail} data={item} key={index} />
                                 })
                         }
@@ -130,18 +127,19 @@ const Blog = () => {
                     <HeadingComponent text='Most Viewed' size="md" />
                     <div className='flex flex-col gap-2 p-2'>
                         {
-                            isLoading ?
+                            isFetching ?
                                 Array.from({ length: 3 }).map((_, index) => {
                                     return <LoadingFeatureCard key={index} />
                                 })
                                 :
-                                viewsSortedData.length && viewsSortedData.slice(0, 3).map((item, index) => {
+                                topViewed.length && topViewed.map((item, index) => {
                                     return <FeatureCard handleShowDetail={handleShowDetail} data={item} key={index} />
                                 })
                         }
                     </div>
                 </div>
             </section>
+            <BlogPagination totalPages={totalPages} currentPage={currentPage}/>
             <ShowDetails showData={showData} onClose={handleClose} />
         </div>
     )
