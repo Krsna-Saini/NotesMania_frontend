@@ -25,6 +25,22 @@ const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export const CreateBlogDialog = () => {
 
+    // create blog function
+    const [createBlog] = useCreateBlogMutation()
+    const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
+
+    const [open, setOpen] = useState(false)
+    const [formData, setFormData] = useState({
+        heading: "",
+        tags: "",
+        content: "",
+    })
+
+    const [links, setLinks] = useState([{ link: "", linkTitle: "" }])
+    const [coverImageFile, setCoverImageFile] = useState<File | null>(null)
+    const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null)
+    const [uploadStatus, setUploadStatus] = useState<string>("Upload")
+
     // function to validate Urls 
     const isValidUrl = (url: string) => {
         try {
@@ -53,21 +69,7 @@ export const CreateBlogDialog = () => {
 
         return true
     }
-    // create blog function
-    const [createBlog] = useCreateBlogMutation()
-    const userData = useSelector((state: { global: themeStatetype }) => state.global.user)
-
-    const [open, setOpen] = useState(false)
-    const [formData, setFormData] = useState({
-        heading: "",
-        tags: "",
-        content: "",
-    })
-
-    const [links, setLinks] = useState([{ link: "", linkTitle: "" }])
-    const [coverImageFile, setCoverImageFile] = useState<File | null>(null)
-    const [coverImagePreview, setCoverImagePreview] = useState<string | null>(null)
-    const [uploadStatus, setUploadStatus] = useState<string>("Upload")
+    
 
     // Update Form Data
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -248,14 +250,14 @@ export const CreateBlogDialog = () => {
                         {links.map((link, index) => (
                             <div key={index} className="flex gap-2 items-center">
                                 <Input
-                                    placeholder="https://example.com"
-                                    value={link.link}
-                                    onChange={(e) => handleLinkChange(index, "link", e.target.value)}
-                                />
-                                <Input
                                     placeholder="Link title"
                                     value={link.linkTitle}
                                     onChange={(e) => handleLinkChange(index, "linkTitle", e.target.value)}
+                                />
+                                <Input
+                                    placeholder="https://example.com"
+                                    value={link.link}
+                                    onChange={(e) => handleLinkChange(index, "link", e.target.value)}
                                 />
                                 {links.length > 1 && (
                                     <Button
