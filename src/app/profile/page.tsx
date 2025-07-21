@@ -13,6 +13,7 @@ import {
 import { ProfileHeader } from '@/components/profile/user-profile-header';
 import ProfileCard from '@/components/profile/profile-card';
 import { ChartBarInteractive } from '@/components/profile/barGraph';
+import { ChartLineLabel } from '@/components/profile/blogGraph';
 export default function ProfilePage() {
 
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
@@ -24,7 +25,7 @@ export default function ProfilePage() {
   const chartData: Array<{ date: string, views: number, visitors: number }> = []
   const viewsData: { [date: string]: number } = {};
   const visitorsData: { [date: string]: number } = {};
-
+  const blogData:{[date:string]:number}={};
   // collecting viewsData and Visitors Data
   BlogArray?.forEach((item) => {
     item.views.forEach((item) => {
@@ -35,6 +36,8 @@ export default function ProfilePage() {
       const date = new Date(Number(item.visitedAt)).toISOString().split('T')[0];
       visitorsData[date] = (visitorsData[date] || 0) + 1;
     })
+    const date=new Date(Number(item.createdAt)).toISOString().split('T')[0];
+    blogData[date]=(blogData[date]|| 0)+1;
   })
 
   const allDates = new Set<string>([
@@ -86,8 +89,13 @@ export default function ProfilePage() {
                 <div className="px-4 lg:px-6">
                   <ChartAreaInteractive chartData={chartData} />
                 </div>
-                <div className="px-4 lg:px-6">
+                <div className="px-4 lg:px-6 flex gap-3 xl:flex-row flex-col ">
+                  <div className=' py-2 xl:w-1/2'>
                   <ChartBarInteractive chartData={chartData} />
+                  </div>
+                  <div className='py-2 xl:w-1/2'>
+                  <ChartLineLabel blogData={blogData}/>
+                  </div>
                 </div>
               </div>
             </div>
