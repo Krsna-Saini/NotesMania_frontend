@@ -48,17 +48,17 @@ const chartConfig = {
 
 export function ChartAreaInteractive({
   chartData
-}:{
+}: {
   chartData: Array<{ date: string, views: number, visitors: number }> | undefined
 }) {
-  const isMobile = useIsMobile()
+  const isViews = useIsMobile()
   const [timeRange, setTimeRange] = React.useState("90d")
 
   React.useEffect(() => {
-    if (isMobile) {
+    if (isViews) {
       setTimeRange("7d")
     }
-  }, [isMobile])
+  }, [isViews])
 
   const filteredData = chartData?.filter((item) => {
     const date = new Date(item.date)
@@ -125,29 +125,13 @@ export function ChartAreaInteractive({
         >
           <AreaChart data={filteredData}>
             <defs>
-              <linearGradient id="fillDesktop" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-desktop)"
-                  stopOpacity={1.0}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-desktop)"
-                  stopOpacity={0.1}
-                />
+              <linearGradient id="fillVisitors" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.1} />
               </linearGradient>
-              <linearGradient id="fillMobile" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-mobile)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-mobile)"
-                  stopOpacity={0.1}
-                />
+              <linearGradient id="fillViews" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
+                <stop offset="95%" stopColor="#10b981" stopOpacity={0.1} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} />
@@ -167,7 +151,7 @@ export function ChartAreaInteractive({
             />
             <ChartTooltip
               cursor={false}
-              defaultIndex={isMobile ? -1 : 10}
+              defaultIndex={isViews ? -1 : 10}
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) => {
@@ -183,15 +167,15 @@ export function ChartAreaInteractive({
             <Area
               dataKey="views"
               type="natural"
-              fill="url(#fillMobile)"
-              stroke="var(--color-mobile)"
+              fill="url(#fillViews)"
+              stroke="#10b981"
               stackId="a"
             />
             <Area
               dataKey="visitors"
               type="natural"
-              fill="url(#fillDesktop)"
-              stroke="var(--color-desktop)"
+              fill="url(#fillVisitors)"
+              stroke="#3b82f6"
               stackId="a"
             />
           </AreaChart>
