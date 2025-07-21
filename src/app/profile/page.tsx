@@ -13,6 +13,7 @@ import {
 import { useSearchParams } from 'next/navigation';
 import { ProfileHeader } from '@/components/profile/user-profile-header';
 import ProfileCard from '@/components/profile/profile-card';
+import { ChartBarInteractive } from '@/components/profile/barGraph';
 export default function ProfilePage() {
 
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
@@ -31,6 +32,34 @@ export default function ProfilePage() {
   } = useGetBlogsByUserQuery(user.id);
 
   const BlogArray = data?.data?.getBlogsByUser;
+  const chartData: Array<{ date: string, views: number, visitors: number }> = []
+  const viewsData: { [date: string]: number } = {};
+  const visitorsData: { [date: string]: number } = {};
+
+  // collecting viewsData and Visitors Data
+  BlogArray?.forEach((item) => {
+    item.views.forEach((item) => {
+      const date = new Date(Number(item.viewedAt)).toISOString().split('T')[0]
+      viewsData[date] = (viewsData[date] || 0) + 1;
+    })
+    item.visitors.forEach((item) => {
+      const date = new Date(Number(item.visitedAt)).toISOString().split('T')[0];
+      visitorsData[date] = (visitorsData[date] || 0) + 1;
+    })
+  })
+
+  const allDates = new Set<string>([
+    ...Object.keys(viewsData),
+    ...Object.keys(visitorsData)
+  ]);
+
+  [...allDates].sort().forEach(date => {
+    chartData.push({
+      date,
+      views: viewsData[date] || 0,
+      visitors: visitorsData[date] || 0
+    });
+  });
 
   const totalViews = BlogArray?.reduce((sum, item) => {
     return sum + item.views.length
@@ -67,7 +96,10 @@ export default function ProfilePage() {
               <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
                 <SectionCards totalVisitors={totalVisitors} totalBlogs={totalBlogs} totalViews={totalViews} />
                 <div className="px-4 lg:px-6">
-                  <ChartAreaInteractive />
+                  <ChartAreaInteractive chartData={chartData} />
+                </div>
+                <div className="px-4 lg:px-6">
+                  <ChartBarInteractive chartData={chartData} />
                 </div>
               </div>
             </div>
