@@ -2,7 +2,6 @@
 import React, { useState } from 'react'
 import { PlaceholdersAndVanishInput } from '@/components/ui/placeholder-and-vanish-input'
 import { Cover } from '@/components/ui/cover';
-import { toast } from 'sonner';
 import { useGetBlogsQuery, useHandleVisitorMutation } from '@/state/Api/blog';
 import { Iblog } from '@/lib/utils';
 import { useSelector } from 'react-redux';
@@ -15,6 +14,8 @@ import { CreateBlogDialog } from '@/components/blog/CreateBlog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 import { BlogPagination } from '@/components/blog/pagination';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 const searchPlaceholders = [
     "Search notes, tips, and tricks...",
     "Looking for study hacks?",
@@ -26,23 +27,29 @@ const searchPlaceholders = [
     "How to organize your notes?",
 ];
 const Blog = () => {
+    const router = useRouter();
     const searchParams = useSearchParams();
+
     const page = parseInt(searchParams.get("page") || "1", 10);
+    const query = searchParams.get("query")?.toString() || "";
+
     const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
 
     const [showData, setShowData] = useState<Iblog | null>(null);
     const [searchQuery, setSearchQuery] = useState("")
+    
     const [handleVisitor] = useHandleVisitorMutation()
     const {
         data,
         isLoading,
-        isFetching
-    } = useGetBlogsQuery({page})
+        isFetching,
+    } = useGetBlogsQuery({ page,query})
+
     const blogdata = data?.data?.getBlogs?.blogs || [];
-    const topVisited=data?.data?.getBlogs?.topVisited || [];
-    const topViewed=data?.data?.getBlogs?.topViewed || [];
-    const totalPages=data?.data?.getBlogs?.totalPages || 1;
-    const currentPage=data?.data?.getBlogs?.currentPage || 1;
+    const topVisited = data?.data?.getBlogs?.topVisited || [];
+    const topViewed = data?.data?.getBlogs?.topViewed || [];
+    const totalPages = data?.data?.getBlogs?.totalPages || 1;
+    const currentPage = data?.data?.getBlogs?.currentPage || 1;
 
     const handleShowDetail = (data: Iblog) => {
         setShowData(data);
@@ -61,9 +68,20 @@ const Blog = () => {
     }
 
     const submitQuery = () => {
-        console.log(searchQuery)
-        toast.info("this page is under construction")
+        if (searchQuery.trim() == "") {
+            toast.info("the seach query is empty!")
+            return;
+        }
+
+        router.push(`?query=${encodeURIComponent(searchQuery)}`);
     }
+
+    const removeQueryParam = () => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.delete('query');
+
+        router.push(`?${params.toString()}`);
+    };
 
     return (
         <div>
@@ -86,7 +104,20 @@ const Blog = () => {
                     onChange={handleChange}
                     onSubmit={submitQuery}
                 />
-
+                {query && query.length > 0 && (
+                    <div className="text-center mt-4">
+                        <button
+                            onClick={() => {
+                                setSearchQuery("");
+                                removeQueryParam();
+                            }}
+                        >
+                            <div className="shadow-[inset_0_0_0_2px_#616467] text-black text-sm px-5 py-2 rounded-full tracking-widest uppercase font-bold bg-transparent hover:bg-[#616467] hover:text-white dark:text-neutral-200 transition duration-200">
+                                Clear Search
+                            </div>
+                        </button>
+                    </div>
+                )}
             </div>
             <div className='w-full flex items-center justify-center mt-4'>
                 <CreateBlogDialog />
@@ -107,6 +138,7 @@ const Blog = () => {
                                         <CardComponent handleShowDetail={handleShowDetail} data={item} key={index} />
                                     )
                                 })
+
                         }
                     </div>
                 </div>
@@ -139,7 +171,7 @@ const Blog = () => {
                     </div>
                 </div>
             </section>
-            <BlogPagination totalPages={totalPages} currentPage={currentPage}/>
+            <BlogPagination totalPages={totalPages} currentPage={currentPage} />
             <ShowDetails showData={showData} onClose={handleClose} />
         </div>
     )

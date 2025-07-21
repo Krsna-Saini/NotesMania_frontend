@@ -4,14 +4,14 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 interface getBlogs {
   data: {
-    getBlogs:{
-      blogs:[Iblog],
-      totalBlogs:number,
-      totalPages:number,
-      currentPage:number,
-      topViewed:[Iblog],
-      topVisited:[Iblog]
-    } 
+    getBlogs: {
+      blogs: [Iblog],
+      totalBlogs: number,
+      totalPages: number,
+      currentPage: number,
+      topViewed: [Iblog],
+      topVisited: [Iblog]
+    }
   }
 }
 interface getBlogsByUser {
@@ -20,8 +20,7 @@ interface getBlogsByUser {
   }
 }
 
-
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = "http://localhost:4000"
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
@@ -33,14 +32,14 @@ export const graphqlBlogApi = createApi({
   }),
   endpoints: (builder) => ({
     // 1. Get All Blogs
-    getBlogs: builder.query<getBlogs, { page: number }>({
-      query: ({ page }) => ({
+    getBlogs: builder.query<getBlogs, { page: number, query: string }>({
+      query: ({ page, query }) => ({
         url: '',
         method: 'POST',
         body: {
           query: `
-            query {
-              getBlogs(page: ${page}) {
+        query GetBlogs($page: Int, $query: String) {
+          getBlogs(page: $page, query: $query) {
                 blogs {
                   _id
                   heading
@@ -144,7 +143,11 @@ export const graphqlBlogApi = createApi({
                 }
               }
             }
-          `
+          `,
+          variables: {
+            page,
+            query
+          }
         }
       })
     }),
