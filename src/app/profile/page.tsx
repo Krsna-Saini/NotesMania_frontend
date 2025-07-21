@@ -1,7 +1,7 @@
 'use client';
 import { useSelector } from 'react-redux';
 import { themeStatetype } from '@/state/Global';
-import { useGetBlogsByIdQuery, useGetBlogsByUserQuery } from '@/state/Api/blog'
+import { useGetBlogsByUserQuery } from '@/state/Api/blog'
 import { AppSidebar } from "@/components/profile/Sidebar/app-sidebar"
 import { ChartAreaInteractive } from "@/components/profile/chart/chart-area-interactive"
 import { SectionCards } from "@/components/profile/section-card/section-cards"
@@ -10,23 +10,12 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
-import { useSearchParams } from 'next/navigation';
 import { ProfileHeader } from '@/components/profile/user-profile-header';
 import ProfileCard from '@/components/profile/profile-card';
 import { ChartBarInteractive } from '@/components/profile/barGraph';
 export default function ProfilePage() {
 
   const user = useSelector((state: { global: themeStatetype }) => state.global.user);
-  const searchParams = useSearchParams();
-  const blogId = String(searchParams.get("id"));
-
-  const {
-    data: blogData,
-    error: blogError
-  } = useGetBlogsByIdQuery(blogId, {
-    skip: !blogId
-  }
-  )
   const {
     data,
   } = useGetBlogsByUserQuery(user.id);
@@ -72,7 +61,6 @@ export default function ProfilePage() {
   const totalBlogs = BlogArray?.length || 0;
 
 
-  console.log(totalBlogs, totalVisitors, totalViews, blogData, blogError);
   return (
     <div className="min-h-screen absolute top-0 w-full flex justify-center">
 
