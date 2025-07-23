@@ -5,7 +5,7 @@ import { useGetBlogsByUserQuery } from '@/state/Api/blog'
 import { AppSidebar } from "@/components/profile/Sidebar/app-sidebar"
 import { ChartAreaInteractive } from "@/components/profile/chart/chart-area-interactive"
 import { SectionCards } from "@/components/profile/section-card/section-cards"
-import { SiteHeader } from "@/components/profile/document-header/site-header"
+import { BlogsHeader } from "@/components/profile/blogs-header/blogs-header"
 import {
   SidebarInset,
   SidebarProvider,
@@ -25,7 +25,7 @@ export default function ProfilePage() {
   const chartData: Array<{ date: string, views: number, visitors: number }> = []
   const viewsData: { [date: string]: number } = {};
   const visitorsData: { [date: string]: number } = {};
-  const blogData:{[date:string]:number}={};
+  const blogData: { [date: string]: number } = {};
   // collecting viewsData and Visitors Data
   BlogArray?.forEach((item) => {
     item.views.forEach((item) => {
@@ -36,15 +36,17 @@ export default function ProfilePage() {
       const date = new Date(Number(item.visitedAt)).toISOString().split('T')[0];
       visitorsData[date] = (visitorsData[date] || 0) + 1;
     })
-    const date=new Date(Number(item.createdAt)).toISOString().split('T')[0];
-    blogData[date]=(blogData[date]|| 0)+1;
+    const date = new Date(Number(item.createdAt)).toISOString().split('T')[0];
+    blogData[date] = (blogData[date] || 0) + 1;
   })
 
+  // Merging viewsData and visitorsData into chartData
   const allDates = new Set<string>([
     ...Object.keys(viewsData),
     ...Object.keys(visitorsData)
   ]);
 
+  // Fill chartData with dates and corresponding views and visitors
   [...allDates].sort().forEach(date => {
     chartData.push({
       date,
@@ -53,15 +55,31 @@ export default function ProfilePage() {
     });
   });
 
+  // Sorting chartData by date
   const totalViews = BlogArray?.reduce((sum, item) => {
     return sum + item.views.length
   }, 0) || 0;
 
+  // Calculate total visitors and blogs
   const totalVisitors = BlogArray?.reduce((sum, item) => {
     return sum + item.visitors.length
   }, 0) || 0;
 
+  // Calculate total blogs
   const totalBlogs = BlogArray?.length || 0;
+
+  // Calculate trend for blogs
+  function calculateTrend(data: number[]): number {
+    if (data.length < 2) return 0
+    const first = data[0]
+    const last = data[data.length - 1]
+    if (first === 0) return 100
+    return +(((last - first) / first) * 100).toFixed(1)
+  }
+
+  const viewsTrend = calculateTrend((chartData.map((item)=>item.views)));
+  const visitorsTrend = calculateTrend((chartData.map((item)=>item.visitors)));
+  const blogsTrend = calculateTrend(Object.values(blogData));
 
 
   return (
@@ -81,20 +99,20 @@ export default function ProfilePage() {
           <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
             <ProfileCard />
           </div>
-          <SiteHeader />
+          <BlogsHeader/>
           <div className="flex flex-1 flex-col">
             <div className="@container/main flex flex-1 flex-col gap-2">
               <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-                <SectionCards totalVisitors={totalVisitors} totalBlogs={totalBlogs} totalViews={totalViews} />
+                <SectionCards blogsTrend={blogsTrend} viewsTrend={viewsTrend} visitorsTrend={visitorsTrend} totalVisitors={totalVisitors} totalBlogs={totalBlogs} totalViews={totalViews} />
                 <div className="px-4 lg:px-6">
                   <ChartAreaInteractive chartData={chartData} />
                 </div>
                 <div className="px-4 lg:px-6 flex gap-3 xl:flex-row flex-col ">
                   <div className=' py-2 xl:w-1/2'>
-                  <ChartBarInteractive chartData={chartData} />
+                    <ChartBarInteractive chartData={chartData} />
                   </div>
                   <div className='py-2 xl:w-1/2'>
-                  <ChartLineLabel blogData={blogData}/>
+                    <ChartLineLabel blogData={blogData} />
                   </div>
                 </div>
               </div>
