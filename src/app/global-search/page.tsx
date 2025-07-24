@@ -68,7 +68,6 @@ const Page = () => {
 
   function handleSearchProgress(progress: LoadingState) {
     if (progress?.status === "done") {
-      setLoadingState(true);
       setCurrentState(StateKey[progress?.type || "user"]);
       setData((prevData) => ({
         ...prevData,
@@ -82,6 +81,7 @@ const Page = () => {
   }
 
   const handleSearch = () => {
+    setLoadingState(true);
     setCurrentState(0);
     setData({ user: [], group: [], attachment: [], blog: [], message: [] });
     searchQuery({ searchTerm: query, userId }).then((res) => {
