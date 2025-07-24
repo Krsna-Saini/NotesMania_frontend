@@ -16,7 +16,7 @@ import { toggleDarkMode, logout } from "@/state/Global"
 import { themeStatetype } from "@/state/Global"
 import { useRouter } from "next/navigation"
 import { ReactNode, useState } from "react"
-import { BookOpen, ChevronDown, FileArchive, Moon, Notebook, Sparkles, Sun } from "lucide-react"
+import { BookOpen, ChevronDown, FileArchive, Moon, Notebook, Search, Sparkles, Sun } from "lucide-react"
 import { toast } from "sonner"
 import type { LucideProps } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion"
@@ -237,6 +237,16 @@ const FeatureComponent = () => {
             },
             buttonText: "Explore",
         },
+        {
+            heading:"Global Search",
+            subHeading: "Search across all content",
+            Icon: Search,
+            action: () => {
+                router.push("/global-search");
+                setShowFeatures(false);
+            },
+            buttonText: "Search",
+        }
     ];
 
     return (
@@ -297,7 +307,7 @@ const FeatureComponentItem = ({ func, heading, subHeading, Icon, children }: {
             }}
             className="w-full cursor-pointer flex gap-1 items-center justify-between rounded-lg p-2 dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-700"
         >
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
                 <Icon size={20} />
                 <div>
                     <span className="">{heading}</span>

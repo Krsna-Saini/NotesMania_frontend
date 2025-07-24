@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { BotIcon, Files, Group, Home, Info, Settings } from "lucide-react"
+import { BotIcon, Files, Group, Home, Info, Search, Settings } from "lucide-react"
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))
 }
@@ -36,6 +36,11 @@ export const SideBarMenuitems = [
         url: "/profile",
         icon: Settings,
     },
+    {
+        title: "Global Search",
+        url: "/global-search",
+        icon: Search,
+    }
 ]
 export type IGroupMember = {
     member: UserType;

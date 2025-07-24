@@ -4,7 +4,7 @@ import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { getMainDefinition } from '@apollo/client/utilities';
 const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
-const ws_url=process.env.NEXT_PUBLIC_WS_URL
+const ws_url= process.env.NEXT_PUBLIC_WS_URL
 const httpLink = new HttpLink({
   uri: `${Backend_url}/graphql`,
 });

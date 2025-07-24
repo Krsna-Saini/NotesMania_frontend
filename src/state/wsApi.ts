@@ -24,6 +24,79 @@ export const MESSAGE_SUBSCRIPTION = gql`
   }
 `;
 
+export const Search_PROGRESS_SUBSCRIPTION = gql`
+  subscription SearchProgress {
+    searchProgress {
+      type
+      status
+      data {
+        ... on User {
+          _id
+          username
+          description
+          email
+          profileImageUrl
+        }
+        ... on Group {
+          _id
+          name
+          profilePicture
+          description
+          leader { _id username email profileImageUrl description}
+        }
+        ... on Attachment {
+          _id
+          fileUrl
+          fileName
+          fileType
+          tags
+          uploadedAt
+        }
+        ... on Blog {
+          _id
+          heading
+          content
+          creator {
+            _id
+            username
+            email
+            profileImageUrl
+          }
+          coverImage {
+            fileUrl
+          }
+          externalLinks {
+            link
+            linkTitle
+          }
+          visitors {
+            user {
+              _id
+            }
+            visitedAt
+          }
+          views {
+            user {
+              _id
+            }
+            viewedAt
+          }
+        }
+        ... on Message {
+          content
+          createdAt
+          sender {
+            _id
+            username
+            email
+            profileImageUrl
+          }
+        }
+      }
+    }
+  }
+`;
+
 export const TYPING_USERS_SUBSCRIPTION = gql`
   subscription TypingUser($groupId: ID!) {
     typingUser(groupId: $groupId)
@@ -52,7 +125,7 @@ export function TypingUserSubscription({ groupId, onTypingUser }: {
 }
 
 // --- Message Subscription Component ---
-export default function MessageSubscription({ groupId, onNewMessage }:{
+export default function MessageSubscription({ groupId, onNewMessage }: {
   groupId: string,
   onNewMessage: (newMessage: messageType) => void
 }) {
@@ -66,6 +139,26 @@ export default function MessageSubscription({ groupId, onNewMessage }:{
     },
     onError: (error) => {
       console.error("Message Subscription error:", error);
+    }
+  });
+
+  return null;
+}
+
+// search progress subscription component
+export function SearchProgressSubscription({ onSearchProgress }: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSearchProgress: (progress: any) => void
+}) {
+  useSubscription(Search_PROGRESS_SUBSCRIPTION, {
+    onData: ({ data }) => {
+      console.log("Search Progress Subscription data:", data);
+      if (data?.data?.searchProgress) {
+        onSearchProgress(data.data.searchProgress);
+      }
+    },
+    onError: (error) => {
+      console.error("Search Progress Subscription error:", error);
     }
   });
 
