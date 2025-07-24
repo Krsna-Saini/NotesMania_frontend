@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useLazyGlobalSearchQuery } from '@/state/Api/search/index'
 import { SearchProgressSubscription } from '@/state/wsApi'
 import { MultiStepLoader } from '@/components/ui/multi-step-loader'
@@ -66,14 +66,9 @@ const Page = () => {
 
   const [searchQuery] = useLazyGlobalSearchQuery()
 
-  useEffect(() => {
-    if (!loadingState && data.message.length > 0) {
-      console.log("Search completed with data:", data);
-    }
-  }, [loadingState, data])
-
   function handleSearchProgress(progress: LoadingState) {
     if (progress?.status === "done") {
+      setLoadingState(true);
       setCurrentState(StateKey[progress?.type || "user"]);
       setData((prevData) => ({
         ...prevData,
@@ -87,7 +82,6 @@ const Page = () => {
   }
 
   const handleSearch = () => {
-    setLoadingState(true);
     setCurrentState(0);
     setData({ user: [], group: [], attachment: [], blog: [], message: [] });
     searchQuery({ searchTerm: query, userId }).then((res) => {
