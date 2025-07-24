@@ -13,7 +13,7 @@ const ShowDetails = ({ showData, onClose }: {
     console.log(showData)
     if (!showData) return null;
     return (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center overflow-y-auto p-3">
+        <div className="fixed text-start inset-0 bg-black/50 z-50 flex items-center justify-center overflow-y-auto p-3">
             <div className="relative bg-accent rounded-3xl w-full md:max-w-4xl xl:max-w-6xl max-h-[90vh] overflow-y-auto md:overflow-y-clip p-4 md:p-10 shadow-2xl">
 
                 <div className='w-full flex justify-end '>
