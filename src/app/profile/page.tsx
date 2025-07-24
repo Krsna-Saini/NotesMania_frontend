@@ -29,11 +29,12 @@ export default function ProfilePage() {
   // collecting viewsData and Visitors Data
   BlogArray?.forEach((item) => {
     item.views.forEach((item) => {
-      const date = new Date((item.viewedAt)).toISOString().split('T')[0]
+      console.log(item.viewedAt)
+      const date = new Date(Number(item.viewedAt)).toISOString().split('T')[0]
       viewsData[date] = (viewsData[date] || 0) + 1;
     })
     item.visitors.forEach((item) => {
-      const date = new Date((item.visitedAt)).toISOString().split('T')[0];
+      const date = new Date(Number(item.visitedAt)).toISOString().split('T')[0];
       visitorsData[date] = (visitorsData[date] || 0) + 1;
     })
     const date = new Date((item.createdAt)).toISOString().split('T')[0];
