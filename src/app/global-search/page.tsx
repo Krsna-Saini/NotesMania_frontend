@@ -13,6 +13,7 @@ import UserCard from '@/components/global-search/userCard'
 import GroupCard from '@/components/global-search/groupCard/groupCard'
 import MessageCard from '@/components/global-search/MessageCard'
 import { AttachmentCard } from '@/components/global-search/AttachmentCard/attachmentCard'
+import ShowDetails from '@/components/blog/ShowDetail'
 interface LoadingState {
   data?: UserType[] | groupType[] | AttachmentType[] | Iblog[] | messageType[],
   type: keyof Data,
@@ -51,7 +52,8 @@ const PlaceholdersArray = [
 
 const Page = () => {
   const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
-  const [query, setQuery] = useState("luffy")
+  const [query, setQuery] = useState("")
+  const [showData, setShowData] = useState<Iblog | null>(null);
   const [loadingState, setLoadingState] = useState(false)
   const [currentState, setCurrentState] = useState(0)
   const [data, setData] = useState<Data>({
@@ -96,6 +98,13 @@ const Page = () => {
         console.log("Search initiated");
       }
     });
+  }
+
+  const handleShowDetail = (data: Iblog) => {
+    setShowData(data);
+  }
+  const handleClose = () => {
+    setShowData(null)
   }
 
   return (
@@ -177,7 +186,7 @@ const Page = () => {
                     <CardComponent
                       key={idx}
                       data={blog}
-                      handleShowDetail={() => console.log("Show blog detail", blog._id)}
+                      handleShowDetail={handleShowDetail}
                     ></CardComponent>
                   ))}
                 </div>
@@ -205,6 +214,7 @@ const Page = () => {
           </div>
         )}
       </div>
+      <ShowDetails showData={showData} onClose={handleClose} />
     </div>
   )
 }

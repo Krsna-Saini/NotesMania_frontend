@@ -78,7 +78,7 @@ const ShowDetails = ({ showData, onClose }: {
                         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground items-end justify-end">
                             <span>👁️ {showData.views?.length || 0} views</span>
                             <span>
-                                📅 {format(new Date(Number(showData.createdAt)), "MMMM d, yyyy")}
+                                📅 {format(new Date((showData.createdAt)), "MMMM d, yyyy")}
                             </span>
                         </div>
                     </div>

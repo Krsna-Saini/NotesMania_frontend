@@ -81,6 +81,7 @@ export const Search_PROGRESS_SUBSCRIPTION = gql`
             }
             viewedAt
           }
+          createdAt
         }
         ... on Message {
           content
