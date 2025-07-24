@@ -13,7 +13,7 @@ import UserCard from '@/components/global-search/userCard'
 import GroupCard from '@/components/global-search/groupCard/groupCard'
 import MessageCard from '@/components/global-search/MessageCard'
 import { AttachmentCard } from '@/components/global-search/AttachmentCard/attachmentCard'
-import ShowDetails from '@/components/global-search/ShowDetail'
+import ShowDetails from '@/components/blog/ShowDetail'
 interface LoadingState {
   data?: UserType[] | groupType[] | AttachmentType[] | Iblog[] | messageType[],
   type: keyof Data,
