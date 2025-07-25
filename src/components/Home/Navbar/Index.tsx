@@ -269,7 +269,7 @@ const FeatureComponent = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute w-80 z-50 mt-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full"
+                        className="absolute w-80 lg:w-160 z-50 mt-2 grid grid-cols-1 lg:grid-cols-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full"
                     >
                         {FeatureData.map((item, index) => (
                             <FeatureComponentItem

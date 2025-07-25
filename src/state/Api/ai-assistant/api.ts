@@ -4,7 +4,7 @@ interface Message {
   content: string;
   timestamp?: string;
 }
-interface AiResponse {
+export interface AiResponse {
   id: string;
   name: string;
   User: string;

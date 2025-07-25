@@ -83,6 +83,18 @@ export const Search_PROGRESS_SUBSCRIPTION = gql`
           }
           createdAt
         }
+        ... on AiResponseHistory {
+          id
+          name
+          Messages {
+            role
+            content
+            timestamp
+          }
+        }
+        ... on Queries {
+          Question
+        }
         ... on Message {
           content
           createdAt

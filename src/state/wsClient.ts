@@ -3,8 +3,8 @@ import { ApolloClient, InMemoryCache, split, HttpLink } from '@apollo/client';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { createClient } from 'graphql-ws';
 import { getMainDefinition } from '@apollo/client/utilities';
-const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
-const ws_url= process.env.NEXT_PUBLIC_WS_URL
+const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const ws_url = process.env.NEXT_PUBLIC_WS_URL 
 const httpLink = new HttpLink({
   uri: `${Backend_url}/graphql`,
 });
@@ -12,6 +12,13 @@ const httpLink = new HttpLink({
 const wsLink = new GraphQLWsLink(
   createClient({
     url: `${ws_url}`,
+    retryAttempts: Infinity,
+    lazy: false,
+    keepAlive: 10000,
+    on: {
+      connected: () => console.log("🔌 WS connected"),
+      closed: () => console.log("🔌 WS closed"),
+    }
   })
 );
 
