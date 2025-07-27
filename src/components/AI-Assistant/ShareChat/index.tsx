@@ -17,7 +17,7 @@ const ModalShareChat = ({ isOpen, onClose , id }:{
                         <p>Your name, custom instructions, and any messages you add after sharing stay private.</p>
                     </div>
                     <div className='flex items-center md:p-4 p-2 rounded-full  border-gray-300 border gap-3  md:gap-10 w-fit '>
-                        <span className='max-w-50 md:max-w-70 truncate'>https://chatgpt-gray-xi.vercel.app/share/{id}</span>
+                        <span className='max-w-50 md:max-w-70 truncate'>https://notes-mania-frontend.vercel.app/share/{id}</span>
                         <div>
                             <Button onClick={()=>{
                                 navigator.clipboard.writeText(`https://notes-mania-frontend.vercel.app/share/${id}`)
