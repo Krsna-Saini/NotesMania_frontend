@@ -6,7 +6,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 const Feature = ({ func }: {
   func: () => void
 }) => {
-  const isMobile=useIsMobile()
+  const isMobile = useIsMobile()
   const FeatureData = [
     {
       image: "/ai.jpg",
@@ -21,11 +21,11 @@ const Feature = ({ func }: {
       link: "/docs"
     },
     {
-      image: "/pdf.jpg",
-      title: "Pdf Editor",
-      description: "Highlight, annotate, and edit PDFs right inside Notes Mania.No more switching tools — mark up study material with ease.",
-      link: "#"
-    },
+      image: "/search.jpg",
+      title: "Global Search",
+      description: "Find anything, instantly. Search across all your notes, documents, and chats from one unified interface — lightning fast and always accurate.",
+      link: "/global-search"
+    }
   ]
   const upliftClasses = [
     "-translate-y-0",
@@ -67,7 +67,7 @@ const Feature = ({ func }: {
               href={data.link}
               title={data.title}
               description={data.description}
-              className={` ${ !isMobile && upliftClass}`}
+              className={` ${!isMobile && upliftClass}`}
             />
           );
         })}

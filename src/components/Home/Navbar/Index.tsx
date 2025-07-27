@@ -16,8 +16,7 @@ import { toggleDarkMode, logout } from "@/state/Global"
 import { themeStatetype } from "@/state/Global"
 import { useRouter } from "next/navigation"
 import { ReactNode, useState } from "react"
-import { BookOpen, ChevronDown, FileArchive, Moon, Notebook, Search, Sparkles, Sun } from "lucide-react"
-import { toast } from "sonner"
+import { BookOpen, ChevronDown, Moon, Notebook, Search, Sparkles, Sun } from "lucide-react"
 import type { LucideProps } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion"
 import Link from "next/link"
@@ -221,13 +220,6 @@ const FeatureComponent = () => {
             buttonText: "Upgrade",
         },
         {
-            heading: "PDF Editor",
-            subHeading: "Edit your PDF while reading",
-            Icon: FileArchive,
-            action: () => toast.info("Coming soon! We're working on this feature"),
-            buttonText: "Checkout",
-        },
-        {
             heading: "Blogs",
             subHeading: "Read articles & tutorials",
             Icon: BookOpen,
@@ -269,7 +261,7 @@ const FeatureComponent = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute w-80 lg:w-160 z-50 mt-2 grid grid-cols-1 lg:grid-cols-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full"
+                        className="absolute w-80 z-50 mt-2 rounded-2xl p-2 dark:bg-accent bg-neutral-100 top-full"
                     >
                         {FeatureData.map((item, index) => (
                             <FeatureComponentItem
