@@ -93,6 +93,20 @@ export type groupType = {
     createdAt: Date;
     updatedAt: Date;
 }
+export interface IComment {
+  _id: string;
+  user: {
+    _id: string;
+    username: string;
+    email: string;
+    profileImageUrl: string;
+  };
+  comment: string;
+  replies?: IComment[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type messageType = {
     _id:string;
     id:string;

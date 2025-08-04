@@ -1,5 +1,5 @@
 // services/blogApi.ts
-import { Iblog } from '@/lib/utils';
+import { Iblog, IComment } from '@/lib/utils';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 interface getBlogs {
@@ -19,8 +19,13 @@ interface getBlogsByUser {
     getBlogsByUser: [Iblog]
   }
 }
+interface GetComments {
+  data: {
+    getComments: IComment[];
+  }
+}
 
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url =process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
@@ -310,6 +315,119 @@ export const graphqlBlogApi = createApi({
         },
       }),
     }),
+    getComments: builder.query<GetComments, string>({
+      query: (blogId: string) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            query GetComments($blogId: ID!) {
+              getComments(blogId: $blogId) {
+                _id
+                comment
+                createdAt
+                updatedAt
+                user {
+                  _id
+                  username
+                  email
+                  profileImageUrl
+                }
+                replies {
+                  _id
+                  comment
+                  createdAt
+                  updatedAt
+                  user {
+                    _id
+                    username
+                    email
+                    profileImageUrl
+                  }
+                  replies {
+                    _id
+                    comment
+                    createdAt
+                    updatedAt
+                    user {
+                      _id
+                      username
+                      email
+                      profileImageUrl
+                    }
+                  }
+                }
+              }
+            }
+          `,
+          variables: { blogId }
+        }
+      })
+    }),
+
+    // 8. Add Comment
+    addComment: builder.mutation<{ data: { addComment: string } }, { blogId: string, userId: string, comment: string }>({
+      query: ({ blogId, userId, comment }) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            mutation AddComment($blogId: ID!, $userId: ID!, $comment: String!) {
+              addComment(blogId: $blogId, userId: $userId, comment: $comment)
+            }
+          `,
+          variables: { blogId, userId, comment }
+        }
+      })
+    }),
+
+    // 9. Add Reply
+    addReply: builder.mutation<{ data: { addReply: string } }, { commentId: string, userId: string, reply: string }>({
+      query: ({ commentId, userId, reply }) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            mutation AddReply($commentId: ID!, $userId: ID!, $reply: String!) {
+              addReply(commentId: $commentId, userId: $userId, reply: $reply)
+            }
+          `,
+          variables: { commentId, userId, reply }
+        }
+      })
+    }),
+
+    // 10. Delete Comment
+    deleteComment: builder.mutation<{ data: { deleteComment: string } }, { commentId: string }>({
+      query: ({ commentId }) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            mutation DeleteComment($commentId: ID!) {
+              deleteComment(commentId: $commentId)
+            }
+          `,
+          variables: { commentId }
+        }
+      })
+    }),
+
+    // 11. Delete Reply
+    deleteReply: builder.mutation<{ data: { deleteReply: string } }, { parentCommentId: string, replyCommentId: string }>({
+      query: ({ parentCommentId, replyCommentId }) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            mutation DeleteReply($parentCommentId: ID!, $replyCommentId: ID!) {
+              deleteReply(parentCommentId: $parentCommentId, replyCommentId: $replyCommentId)
+            }
+          `,
+          variables: { parentCommentId, replyCommentId }
+        }
+      })
+    })
   }),
 });
 
@@ -320,4 +438,9 @@ export const {
   useCreateBlogMutation,
   useHandleVisitorMutation,
   useHandleDeleteBlogMutation,
+  useAddCommentMutation,
+  useAddReplyMutation,
+  useDeleteCommentMutation,
+  useDeleteReplyMutation,
+  useGetCommentsQuery
 } = graphqlBlogApi;

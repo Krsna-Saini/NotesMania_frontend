@@ -1,12 +1,13 @@
 /* eslint-disable @next/next/no-img-element */
 import React from "react"
 import { Iblog } from "@/lib/utils"
+import { useRouter } from "next/navigation"
 
 const CardComponent = ({ data, handleShowDetail }: {
     data: Iblog,
     handleShowDetail: (data: Iblog) => void
 }) => {
-
+    const router=useRouter();
     return (
         <div className="max-w-xs w-full group/card">
             <div
@@ -57,7 +58,12 @@ const CardComponent = ({ data, handleShowDetail }: {
                     <p className="font-normal text-sm text-gray-50 relative z-10 mt-4 line-clamp-3">
                         {data.content}
                     </p>
-                    <div className='relative z-10 w-full flex items-center justify-end '>
+                    <div className='relative z-10 w-full flex items-center justify-between '>
+                       <button
+                            onClick={() => router.push(`blogs/${data._id}`)}
+                            className='hover:-translate-y-1 cursor-pointer bg-white text-black text-sm p-2 py-1 mt-2 rounded-lg'>
+                            Visit
+                        </button>
                         <button
                             onClick={() => handleShowDetail(data)}
                             className='hover:-translate-y-1 cursor-pointer bg-white text-black text-sm p-2 py-1 mt-2 rounded-lg'>
