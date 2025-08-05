@@ -1,90 +1,23 @@
 "use client"
 
-import React, { useRef, useState } from 'react'
-import { useGetBlogsByIdQuery , useAddCommentMutation} from '@/state/Api/blog'
+import React, { useState } from 'react'
+import { useGetBlogsByIdQuery } from '@/state/Api/blog'
 import { useParams } from 'next/navigation';
 import { LinkPreview } from '@/components/ui/link-preview';
 import Markdown from 'react-markdown';
 import { MarkdownClasses } from '@/lib/utils';
 import { format } from 'date-fns';
-import { Bold, Italic, Code, Quote, Link as LinkIcon, List as ListIcon, Eye, Info, MessageCircle, Share2 } from 'lucide-react';
+import { Eye, MessageCircle, Share2 } from 'lucide-react';
 import { Iblog } from '@/lib/utils';
-import { useSelector } from 'react-redux';
-import { themeStatetype } from '@/state/Global';
-import { toast } from 'sonner';
+import MarkdownEditor from '@/components/blog/Editor/input-box';
+import CommentSection from '@/components/blog/RenderComment/comment-section';
 const BlogById = () => {
   const { blogId }: { blogId: string } = useParams();
   const { data } = useGetBlogsByIdQuery(blogId)
-  const userId=useSelector((state:{global:themeStatetype})=>state.global.user.id);
   const showData:Iblog = data?.data?.getBlogById || {}
-  const textareaRef = useRef<HTMLTextAreaElement|null>(null);
 
   const [showDetail, setShowDetails] = useState(false);
-  const [commentValue, setCommentValue] = useState("")
-  const [addComment]=useAddCommentMutation();
-
-  const handleSubmit=()=>{
-    if(!commentValue.trim() || !userId || !blogId){
-      toast.info("Fill the comment ");
-      return ;
-    }
-    addComment({
-      userId,
-      blogId,
-      comment:commentValue
-    })
-    .unwrap()
-    .then((data)=>{
-      console.log(data)
-      toast.success("Comment added sucessfully");
-    })
-    .catch((console.log))
-  }
-  const insertMarkdown = (type:string) => {
-    const textarea = textareaRef.current;
-    if(!textarea)return ;
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
-    const selectedText = commentValue.slice(start, end);
-
-    let replacement = '';
-
-    switch (type) {
-      case 'bold':
-        replacement = `**${selectedText || 'bold text'}**`;
-        break;
-      case 'italic':
-        replacement = `*${selectedText || 'italic text'}*`;
-        break;
-      case 'inline-code':
-        replacement = `\`${selectedText || 'code'}\``;
-        break;
-      case 'quote':
-        replacement = `> ${selectedText || 'quote here'}`;
-        break;
-      case 'link':
-        replacement = `[${selectedText || 'link text'}](url)`;
-        break;
-      case 'ul':
-        replacement = `- ${selectedText || 'list item'}`;
-        break;
-      default:
-        break;
-    }
-
-    const newValue =
-      commentValue.slice(0, start) + replacement + commentValue.slice(end);
-
-    setCommentValue(newValue);
-
-    setTimeout(() => {
-      const newPos = start + replacement.length;
-      textarea.setSelectionRange(newPos, newPos);
-      textarea.focus();
-    }, 0);
-  };
-
-
+  
   if (!data) return <div>loading</div>
   return (
     <div className="relative bg-accent rounded-3xl w-full px-4 md:px-10 lg:px-30 pt-10 shadow-2xl">
@@ -218,70 +151,9 @@ const BlogById = () => {
       </div>
 
       {/* Comment Section */}
-      <div className='space-y-4 w-full mb-5 p-4 border-2 rounded-3xl border-gray-800 dark:border-gray-200'>
-        <div className='flex gap-5 '>
-          <span>Markdown Editor</span>
-          <Info />
-        </div>
-        <textarea
-          ref={textareaRef}
-          value={commentValue}
-          onChange={(e) => setCommentValue(e.target.value)}
-          className='w-full focus:outline-0 focus:ring-0 min-h-10'
-          placeholder='Add Comment ... '
-        />
-        <div className='w-full flex items-center justify-between dark:text-white'>
-          <div className="flex gap-2 flex-wrap ">
-            <button
-              onClick={() => insertMarkdown('bold')}
-              className="p-1 md:p-2 rounded-full  hover:bg-gray-300 dark:hover:bg-gray-700"
-              title="Bold"
-            >
-              <Bold size={18} />
-            </button>
-            <button
-              onClick={() => insertMarkdown('italic')}
-              className="p-1 md:p-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
-              title="Italic"
-            >
-              <Italic size={18} />
-            </button>
-            <button
-              onClick={() => insertMarkdown('inline-code')}
-              className="p-1 md:p-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
-              title="Inline Code"
-            >
-              <Code size={18} />
-            </button>
-            <button
-              onClick={() => insertMarkdown('quote')}
-              className="p-1 md:p-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
-              title="Blockquote"
-            >
-              <Quote size={18} />
-            </button>
-            <button
-              onClick={() => insertMarkdown('link')}
-              className="p-1 md:p-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
-              title="Insert Link"
-            >
-              <LinkIcon size={18} />
-            </button>
-            <button
-              onClick={() => insertMarkdown('ul')}
-              className="p-1 md:p-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-700"
-              title="Bullet List"
-            >
-              <ListIcon size={18} />
-            </button>
-          </div>
-          <button 
-            onClick={handleSubmit}
-            className="md:px-8 md:py-2 p-2 text-sm rounded-full bg-pink-300 font-bold text-white tracking-widest uppercase transform hover:scale-105 hover:bg-[#21e065] transition-colors duration-200">
-            Submit
-          </button>
-        </div>
-      </div>
+        <MarkdownEditor blogId={blogId}/>
+
+        <CommentSection blogId={blogId}/>
     </div>
   )
 }
