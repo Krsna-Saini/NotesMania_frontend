@@ -25,7 +25,7 @@ interface GetComments {
   }
 }
 
-const Backend_url = "http://localhost:4000"
+const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
@@ -35,6 +35,7 @@ export const graphqlBlogApi = createApi({
       return headers;
     },
   }),
+  tagTypes: ['Comment'],
   endpoints: (builder) => ({
     // 1. Get All Blogs
     getBlogs: builder.query<getBlogs, { page: number, query: string }>({
@@ -336,7 +337,6 @@ export const graphqlBlogApi = createApi({
                   _id
                   comment
                   createdAt
-                  updatedAt
                   user {
                     _id
                     username
@@ -347,7 +347,6 @@ export const graphqlBlogApi = createApi({
                     _id
                     comment
                     createdAt
-                    updatedAt
                     user {
                       _id
                       username
@@ -361,7 +360,8 @@ export const graphqlBlogApi = createApi({
           `,
           variables: { blogId }
         }
-      })
+      }),
+      providesTags: (result, error, blogId) => [{ type: 'Comment', id: blogId }], 
     }),
 
     // 8. Add Comment
@@ -377,11 +377,12 @@ export const graphqlBlogApi = createApi({
           `,
           variables: { blogId, userId, comment }
         }
-      })
+      }),
+      invalidatesTags: (result, error, { blogId }) => [{ type: 'Comment', id: blogId }],
     }),
 
     // 9. Add Reply
-    addReply: builder.mutation<{ data: { addReply: string } }, { commentId: string, userId: string, reply: string }>({
+    addReply: builder.mutation<{ data: { addReply: string } }, {blogId:string, commentId: string, userId: string, reply: string }>({
       query: ({ commentId, userId, reply }) => ({
         url: '',
         method: 'POST',
@@ -393,7 +394,8 @@ export const graphqlBlogApi = createApi({
           `,
           variables: { commentId, userId, reply }
         }
-      })
+      }),
+      invalidatesTags: (result, error, { blogId }) => [{ type: 'Comment', id: blogId }],
     }),
 
     // 10. Delete Comment
