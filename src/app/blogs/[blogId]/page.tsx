@@ -152,8 +152,10 @@ const BlogById = () => {
 
       {/* Comment Section */}
         <MarkdownEditor blogId={blogId}/>
-
-        <CommentSection blogId={blogId}/>
+        <div className='py-10'>
+          <CommentSection blogId={blogId}/>
+        </div>
+        
     </div>
   )
 }

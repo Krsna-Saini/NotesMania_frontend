@@ -1,6 +1,5 @@
 import { useGetCommentsQuery } from '@/state/Api/blog';
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
 import { useAddReplyMutation } from '@/state/Api/blog';
 import { useSelector } from 'react-redux';
@@ -43,7 +42,7 @@ const Comment = ({blogId, comment, depth = 1 }: {blogId:string, comment: ICommen
         <div className="flex items-center space-x-2">
           <div className="w-6 h-6 rounded-full overflow-hidden bg-gray-200">
             {comment.user.profileImageUrl ? (
-              <Image
+              <img
                 src={comment.user.profileImageUrl}
                 alt={comment.user.username}
                 width={24}
