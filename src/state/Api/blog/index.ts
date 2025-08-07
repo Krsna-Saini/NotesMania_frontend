@@ -25,7 +25,7 @@ interface GetComments {
   }
 }
 
-const Backend_url = "http://localhost:4000"
+const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
