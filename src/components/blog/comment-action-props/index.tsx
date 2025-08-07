@@ -4,8 +4,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { ThumbsUp, ThumbsDown, MessageSquare, Trash2, MoreHorizontal, Flag, Bookmark, Trash } from 'lucide-react';
 
 interface CommentActionsProps {
-    likes: number;
-    dislikes: number;
+    likes: string[];
+    dislikes: string[];
     onEdit: () => void;
     onUpvote: () => void;
     onDownvote: () => void;
@@ -13,7 +13,9 @@ interface CommentActionsProps {
     onDelete?: () => void;
     isOwnComment?: boolean;
     showReplyInput: boolean;
-    depth: number
+    depth: number;
+    hasLiked: boolean;
+    hasDisliked: boolean;
 }
 
 // Utility function to format numbers like 1.1k, 2M, etc.
@@ -26,8 +28,8 @@ const formatNumber = (num: number) => {
 const MAX_DEPTH = 3
 
 export default function CommentActions({
-    likes,
-    dislikes,
+    likes = [],
+    dislikes = [],
     onUpvote,
     onDownvote,
     onReplyToggle,
@@ -36,38 +38,48 @@ export default function CommentActions({
     depth = 1,
     isOwnComment = false,
     showReplyInput,
+    hasDisliked,
+    hasLiked
 }: CommentActionsProps) {
-    const netVotes = likes - dislikes;
-
+    const likes_cnt = likes.length || 0;
+    const dislikes_cnt = dislikes.length || 0;
+    const netVotes = likes_cnt - dislikes_cnt;
     return (
         <div className="flex items-center space-x-2 text-sm text-gray-600 mt-2">
             {/* Combined Voting Section */}
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <div className="flex items-center space-x-1">
+                    <div className="flex items-center space-x-2 text-sm font-medium text-gray-600 dark:text-gray-400">
                         <button
-                            className="p-1 cursor-pointer"
                             onClick={onUpvote}
+                            disabled={hasLiked}
+                            className={`rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-gray-700
+                            ${hasLiked ? "text-rose-500" : "text-gray-500"}`}
+                            aria-label="Upvote"
                         >
                             <ThumbsUp className="w-4 h-4" />
                         </button>
 
-                        <span className="text-sm font-medium">
+                        <span className=" text-center font-semibold text-gray-700 dark:text-gray-300">
                             {formatNumber(netVotes)}
                         </span>
 
                         <button
-                            className="p-1 cursor-pointer"
                             onClick={onDownvote}
+                            disabled={hasDisliked}
+                            className={`rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-gray-700
+                            ${hasDisliked ? "text-rose-500" : "text-gray-500"}`}
+                            aria-label="Downvote"
                         >
                             <ThumbsDown className="w-4 h-4" />
                         </button>
                     </div>
+
                 </TooltipTrigger>
                 <TooltipContent>
                     <div className="text-sm space-y-1">
-                        <div>👍 Likes: {formatNumber(likes)}</div>
-                        <div>👎 Dislikes: {formatNumber(dislikes)}</div>
+                        <div>👍 Likes: {formatNumber(likes_cnt)}</div>
+                        <div>👎 Dislikes: {formatNumber(dislikes_cnt)}</div>
                         <div>🧮 Net: {formatNumber(netVotes)}</div>
                     </div>
                 </TooltipContent>

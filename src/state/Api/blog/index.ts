@@ -25,7 +25,7 @@ interface GetComments {
   }
 }
 
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = "http://localhost:4000"
 export const graphqlBlogApi = createApi({
   reducerPath: 'graphqlBlogApi',
   baseQuery: fetchBaseQuery({
@@ -333,10 +333,14 @@ export const graphqlBlogApi = createApi({
                   email
                   profileImageUrl
                 }
+                likes
+                dislikes
                 replies {
                   _id
                   comment
                   createdAt
+                  likes
+                  dislikes
                   user {
                     _id
                     username
@@ -347,6 +351,8 @@ export const graphqlBlogApi = createApi({
                     _id
                     comment
                     createdAt
+                    likes
+                    dislikes
                     user {
                       _id
                       username
@@ -361,7 +367,7 @@ export const graphqlBlogApi = createApi({
           variables: { blogId }
         }
       }),
-      providesTags: (result, error, blogId) => [{ type: 'Comment', id: blogId }], 
+      providesTags: (result, error, blogId) => [{ type: 'Comment', id: blogId }],
     }),
 
     // 8. Add Comment
@@ -382,7 +388,7 @@ export const graphqlBlogApi = createApi({
     }),
 
     // 9. Add Reply
-    addReply: builder.mutation<{ data: { addReply: string } }, {blogId:string, commentId: string, userId: string, reply: string }>({
+    addReply: builder.mutation<{ data: { addReply: string } }, { blogId: string, commentId: string, userId: string, reply: string }>({
       query: ({ commentId, userId, reply }) => ({
         url: '',
         method: 'POST',
@@ -414,6 +420,36 @@ export const graphqlBlogApi = createApi({
       })
     }),
 
+    handleLike: builder.mutation<string, { commentId: string; userId: string }>({
+      query: ({ commentId, userId }) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            mutation HandleLike($commentId: ID!, $userId: ID!) {
+              handleLike(commentId: $commentId, userId: $userId)
+            }
+          `,
+          variables: { commentId, userId },
+        },
+      }),
+      }),
+
+    handleDeslike: builder.mutation<string, { commentId: string; userId: string }>({
+      query: ({ commentId, userId }) => ({
+        url: '',
+        method: 'POST',
+        body: {
+          query: `
+            mutation HandleDeslike($commentId: ID!, $userId: ID!) {
+              handleDeslike(commentId: $commentId, userId: $userId)
+            }
+          `,
+          variables: { commentId, userId },
+        },
+      }),
+      }),
+
     // 11. Delete Reply
     deleteReply: builder.mutation<{ data: { deleteReply: string } }, { parentCommentId: string, replyCommentId: string }>({
       query: ({ parentCommentId, replyCommentId }) => ({
@@ -443,5 +479,7 @@ export const {
   useAddReplyMutation,
   useDeleteCommentMutation,
   useDeleteReplyMutation,
-  useGetCommentsQuery
+  useGetCommentsQuery,
+  useHandleDeslikeMutation,
+  useHandleLikeMutation
 } = graphqlBlogApi;

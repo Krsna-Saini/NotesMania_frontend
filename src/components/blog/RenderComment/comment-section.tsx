@@ -1,4 +1,4 @@
-import { useGetCommentsQuery } from '@/state/Api/blog';
+import { useGetCommentsQuery, useHandleLikeMutation, useHandleDeslikeMutation } from '@/state/Api/blog';
 import React, { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAddReplyMutation } from '@/state/Api/blog';
@@ -12,8 +12,15 @@ const MAX_DEPTH = 3
 const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: IComment, depth?: number }) => {
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const [localLikes, setLocalLikes] = useState<string[]>(comment.likes || []);
+  const [localDislikes, setLocalDislikes] = useState<string[]>(comment.dislikes || []);
+
+
+
   const [replyToComment] = useAddReplyMutation();
   const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
+
+
   const renderReplies = (replies: IComment[]) => {
     if (depth >= MAX_DEPTH) return null;
     return replies.map((reply, index) => {
@@ -34,6 +41,41 @@ const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: ICom
     });
   };
 
+  const hasLiked = localLikes.includes(userId);
+  const hasDisliked = localDislikes.includes(userId);
+  console.log(hasLiked,hasDisliked);
+  const [handleLike] = useHandleLikeMutation();
+  const [handleDislike] = useHandleDeslikeMutation();
+  const onUpvote = () => {
+    handleLike({
+      userId,
+      commentId: comment._id
+    })
+      .unwrap()
+      .then(() => {
+        // Remove from dislikes if present
+        setLocalDislikes((prev) => prev.filter(id => id !== userId));
+        // Add to likes if not already present
+        setLocalLikes((prev) => prev.includes(userId) ? prev : [...prev, userId]);
+      })
+      .catch(console.log);
+  };
+
+  const onDownvote = () => {
+    handleDislike({
+      userId,
+      commentId: comment._id
+    })
+      .unwrap()
+      .then((data) => {
+        console.log(data)
+        // Remove from likes if present
+        setLocalLikes((prev) => prev.filter(id => id !== userId));
+        // Add to dislikes if not already present
+        setLocalDislikes((prev) => prev.includes(userId) ? prev : [...prev, userId]);
+      })
+      .catch(console.log);
+  };
 
   const handleAddReply = () => {
     if (!replyText.trim()) return;
@@ -85,7 +127,19 @@ const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: ICom
               dangerouslySetInnerHTML={{ __html: comment.comment }}
             />
 
-            <CommentActions depth={depth} onEdit={() => { }} onDownvote={() => { }} onUpvote={() => { }} isOwnComment={comment.user._id == userId} likes={1500} dislikes={20} showReplyInput={showReplyInput} onReplyToggle={() => setShowReplyInput(!showReplyInput)} />
+            <CommentActions
+              depth={depth}
+              onEdit={() => { }}
+              onDownvote={onDownvote}
+              onUpvote={onUpvote}
+              isOwnComment={comment.user._id === userId}
+              likes={localLikes}
+              dislikes={localDislikes}
+              showReplyInput={showReplyInput}
+              onReplyToggle={() => setShowReplyInput(!showReplyInput)}
+              hasLiked={hasLiked}
+              hasDisliked={hasDisliked}
+            />
 
             {showReplyInput && depth !== MAX_DEPTH && (
               <div className="mt-3 space-y-2 max-w-2xl">
@@ -123,9 +177,9 @@ const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: ICom
 };
 
 const CommentSection = ({ blogId }: { blogId: string }) => {
-  const { data } = useGetCommentsQuery(blogId);
+  const { data, error } = useGetCommentsQuery(blogId);
   const comments = data?.data?.getComments || [];
-
+  console.log(data, error)
   return (
     <div className="mt-6">
       <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Comments</h3>
