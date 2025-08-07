@@ -20,7 +20,7 @@ const BlogById = () => {
   
   if (!data) return <div>loading</div>
   return (
-    <div className="relative bg-accent rounded-3xl w-full px-4 md:px-10 lg:px-30 pt-10 shadow-2xl">
+    <div className="relative rounded-3xl w-full px-4 md:px-10 lg:px-30 pt-10 shadow-2xl">
 
       {/* Profile and upload date */}
       <div className="flex flex-row items-center space-x-2 z-10 mb-8">

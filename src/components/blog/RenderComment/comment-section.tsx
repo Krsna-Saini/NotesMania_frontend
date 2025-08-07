@@ -5,29 +5,39 @@ import { useAddReplyMutation } from '@/state/Api/blog';
 import { useSelector } from 'react-redux';
 import { themeStatetype } from '@/state/Global';
 import { IComment } from '@/lib/utils';
+import CommentActions from '../comment-action-props';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 const MAX_DEPTH = 3
-const Comment = ({blogId, comment, depth = 1 }: {blogId:string, comment: IComment, depth?: number }) => {
+const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: IComment, depth?: number }) => {
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [replyToComment] = useAddReplyMutation();
   const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
   const renderReplies = (replies: IComment[]) => {
     if (depth >= MAX_DEPTH) return null;
-    return replies.map((reply) => (
-      <div key={reply._id} className="relative">
-        {/* Connector line from parent to child */}
-        <div className='h-6 w-9 -left-2.5 rounded-b-2xl border-gray-300 dark:border-gray-600 absolute border-l-2 border-b-2'></div>
-        <Comment blogId={blogId} comment={reply} depth={depth+1}/>
-      </div>
-    ));
+    return replies.map((reply, index) => {
+      const isLastReply = index === replies.length - 1;
+      return (
+        <div key={reply._id} className="relative">
+          {
+            isLastReply && (
+              <div className='absolute h-full w-0.5 bg-white dark:bg-black -left-2.5 top-0'>
+
+              </div>
+            )
+          }
+          <div className='h-6 w-9 -left-2.5 rounded-b-2xl border-gray-300 dark:border-gray-600 absolute border-l-2 border-b-2'></div>
+          <Comment blogId={blogId} comment={reply} depth={depth + 1} />
+        </div>
+      )
+    });
   };
 
 
   const handleAddReply = () => {
     if (!replyText.trim()) return;
-    console.log('Replying to', comment._id, 'with:', replyText);
-    // TODO: Call API to add reply here
-    replyToComment({blogId, commentId: comment._id, userId, reply: replyText })
+    replyToComment({ blogId, commentId: comment._id, userId, reply: replyText })
       .unwrap()
       .then(console.log)
       .catch(console.log)
@@ -55,58 +65,49 @@ const Comment = ({blogId, comment, depth = 1 }: {blogId:string, comment: ICommen
               </div>
             )}
           </div>
-          <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+          <span className="text-sm truncate font-semibold text-gray-800 dark:text-gray-100">
             {comment.user.username}
           </span>
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-500 truncate">
             • {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
           </span>
         </div>
         <div className='flex gap-2'>
           {
             comment?.replies && comment?.replies.length ? (
-              <div className='border-r-2 border-gray-300 dark:border-gray-600 w-3.5'>
-
-              </div>
+              <div className='border-r-2 border-gray-300 dark:border-gray-600 min-w-3.5' />
             ) :
-              <></>
+              <div className='min-w-3.5' />
           }
-
-          <div>
+          <div className='w-full'>
             <div
               className="prose prose-sm dark:prose-invert mt-2 text-sm max-w-none"
               dangerouslySetInnerHTML={{ __html: comment.comment }}
             />
-            {
-              depth != MAX_DEPTH && (
-                <div className="flex space-x-4 text-xs mt-2 text-gray-500">
-                  <button onClick={() => setShowReplyInput((prev) => !prev)} className="hover:underline">
-                    {showReplyInput ? 'Cancel' : 'Reply'}
-                  </button>
-                  <button className="hover:underline">Share</button>
-                  <button className="hover:underline">Award</button>
-                  <button className="hover:underline">•••</button>
-                </div>
-              )
-            }
 
-            {showReplyInput && depth != MAX_DEPTH && (
-              <div className="mt-2">
-                <textarea
-                  className="w-full p-2 border rounded-md text-sm resize-none dark:bg-gray-800 dark:text-white"
-                  rows={2}
+            <CommentActions depth={depth} onEdit={() => { }} onDownvote={() => { }} onUpvote={() => { }} isOwnComment={comment.user._id == userId} likes={1500} dislikes={20} showReplyInput={showReplyInput} onReplyToggle={() => setShowReplyInput(!showReplyInput)} />
+
+            {showReplyInput && depth !== MAX_DEPTH && (
+              <div className="mt-3 space-y-2 max-w-2xl">
+                <Textarea
+                  rows={3}
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write your reply..."
+                  className="w-full text-sm"
                 />
-                <button
-                  className="mt-1 px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
-                  onClick={handleAddReply}
-                >
-                  Post Reply
-                </button>
+                <div className="flex justify-end">
+                  <Button
+                    size="sm"
+                    onClick={handleAddReply}
+                    className="text-xs"
+                  >
+                    Post Reply
+                  </Button>
+                </div>
               </div>
             )}
+
 
             {comment.replies && comment.replies.length > 0 && (
               <div className="mt-3">
