@@ -103,10 +103,11 @@ export interface IComment {
   };
   comment: string;
   replies?: IComment[];
-  likes:[string];
-  dislikes:[string];
+  likes:string[];
+  dislikes:string[];
   createdAt: string;
   updatedAt: string;
+  isPending?:boolean
 }
 
 export type messageType = {

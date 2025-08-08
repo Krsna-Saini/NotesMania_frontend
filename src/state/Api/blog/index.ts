@@ -23,6 +23,7 @@ interface GetComments {
   data: {
     getComments: IComment[];
   }
+  errors:[string]
 }
 
 const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
@@ -371,7 +372,7 @@ export const graphqlBlogApi = createApi({
     }),
 
     // 8. Add Comment
-    addComment: builder.mutation<{ data: { addComment: string } }, { blogId: string, userId: string, comment: string }>({
+    addComment: builder.mutation<{ data: { addComment: string ,errors:string[]} }, { blogId: string, userId: string, comment: string }>({
       query: ({ blogId, userId, comment }) => ({
         url: '',
         method: 'POST',
@@ -388,7 +389,7 @@ export const graphqlBlogApi = createApi({
     }),
 
     // 9. Add Reply
-    addReply: builder.mutation<{ data: { addReply: string } }, { blogId: string, commentId: string, userId: string, reply: string }>({
+    addReply: builder.mutation<{ data: { addReply: string ,errors:string[]} }, { blogId: string, commentId: string, userId: string, reply: string }>({
       query: ({ commentId, userId, reply }) => ({
         url: '',
         method: 'POST',
@@ -405,7 +406,7 @@ export const graphqlBlogApi = createApi({
     }),
 
     // 10. Delete Comment
-    deleteComment: builder.mutation<{ data: { deleteComment: string } }, { commentId: string }>({
+    deleteComment: builder.mutation<{ data: { deleteComment: string ,errors:string[]} }, { commentId: string }>({
       query: ({ commentId }) => ({
         url: '',
         method: 'POST',
@@ -420,7 +421,7 @@ export const graphqlBlogApi = createApi({
       })
     }),
 
-    handleLike: builder.mutation<string, { commentId: string; userId: string }>({
+    handleLike: builder.mutation<{ data: { deleteComment: string ,errors:string[]} }, { commentId: string; userId: string }>({
       query: ({ commentId, userId }) => ({
         url: '',
         method: 'POST',
@@ -435,7 +436,7 @@ export const graphqlBlogApi = createApi({
       }),
       }),
 
-    handleDeslike: builder.mutation<string, { commentId: string; userId: string }>({
+    handleDeslike: builder.mutation<{ data: { deleteComment: string ,errors:string[]} }, { commentId: string; userId: string }>({
       query: ({ commentId, userId }) => ({
         url: '',
         method: 'POST',
@@ -451,7 +452,7 @@ export const graphqlBlogApi = createApi({
       }),
 
     // 11. Delete Reply
-    deleteReply: builder.mutation<{ data: { deleteReply: string } }, { parentCommentId: string, replyCommentId: string }>({
+    deleteReply: builder.mutation<{ data: { deleteReply: string , errors:string[] } }, { parentCommentId: string, replyCommentId: string }>({
       query: ({ parentCommentId, replyCommentId }) => ({
         url: '',
         method: 'POST',

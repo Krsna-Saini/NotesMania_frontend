@@ -1,7 +1,8 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ThumbsUp, ThumbsDown, MessageSquare, Trash2, MoreHorizontal, Flag, Bookmark, Trash } from 'lucide-react';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { ThumbsUp, ThumbsDown, MessageSquare, Trash2, MoreHorizontal, Flag } from 'lucide-react';
 
 interface CommentActionsProps {
     likes: string[];
@@ -34,7 +35,6 @@ export default function CommentActions({
     onDownvote,
     onReplyToggle,
     onDelete,
-    onEdit,
     depth = 1,
     isOwnComment = false,
     showReplyInput,
@@ -100,62 +100,26 @@ export default function CommentActions({
                 )
             }
 
-            {/* Edit (if own comment) */}
-            {
-                isOwnComment && (
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button variant="ghost" size="sm" className="flex items-center space-x-1 " onClick={onEdit}>
-                                <Bookmark className="w-4 h-4" />
-                                <span>Edit</span>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>Edit comment</TooltipContent>
-                    </Tooltip>
-                )
-            }
-
-            {/* Delete (if own comment) */}
-            {isOwnComment && onDelete && (
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="sm" className="flex items-center space-x-1 text-red-600" onClick={onDelete}>
-                            <Trash2 className="w-4 h-4" />
-                            <span>Delete</span>
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Delete comment</TooltipContent>
-                </Tooltip>
-            )}
-
             {/* More actions */}
-            <Tooltip>
-                <TooltipTrigger asChild>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="sm" className="p-2">
                         <MoreHorizontal className="w-4 h-4" />
                     </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <div className="flex flex-col text-sm space-y-1">
-                        {
-                            isOwnComment && (
-                                <button className="flex items-center space-x-1 hover:underline text-red-600">
-                                    <Trash className="w-3 h-3" />
-                                    <span>Delete</span>
-                                </button>
-                            )
-                        }
-                        {
-                            !isOwnComment && (
-                                <button className="flex items-center space-x-1 hover:underline text-red-600">
-                                    <Flag className="w-3 h-3" />
-                                    <span>Report</span>
-                                </button>
-                            )
-                        }
-                    </div>
-                </TooltipContent>
-            </Tooltip>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    {isOwnComment && (
+                        <DropdownMenuItem onClick={onDelete} className="text-red-600">
+                            <Trash2 className="w-4 h-4 mr-2" /> Delete
+                        </DropdownMenuItem>
+                    )}
+                    {!isOwnComment && (
+                        <DropdownMenuItem>
+                            <Flag className="w-4 h-4 mr-2" /> Report
+                        </DropdownMenuItem>
+                    )}
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
     );
 }
