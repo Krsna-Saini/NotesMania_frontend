@@ -1,4 +1,4 @@
-import { useGetCommentsQuery, useHandleLikeMutation, useHandleDeslikeMutation } from '@/state/Api/blog';
+import { useHandleLikeMutation, useHandleDeslikeMutation } from '@/state/Api/blog';
 import React, { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAddReplyMutation } from '@/state/Api/blog';
@@ -8,44 +8,27 @@ import { IComment } from '@/lib/utils';
 import CommentActions from '../comment-action-props';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+
+
 const MAX_DEPTH = 3
-const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: IComment, depth?: number }) => {
+
+
+export const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: IComment, depth?: number }) => {
+
+
   const [showReplyInput, setShowReplyInput] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [localLikes, setLocalLikes] = useState<string[]>(comment.likes || []);
   const [localDislikes, setLocalDislikes] = useState<string[]>(comment.dislikes || []);
 
-
-
-  const [replyToComment] = useAddReplyMutation();
   const userId = useSelector((state: { global: themeStatetype }) => state.global.user.id)
-
-
-  const renderReplies = (replies: IComment[]) => {
-    if (depth >= MAX_DEPTH) return null;
-    return replies.map((reply, index) => {
-      const isLastReply = index === replies.length - 1;
-      return (
-        <div key={reply._id} className="relative">
-          {
-            isLastReply && (
-              <div className='absolute h-full w-0.5 bg-white dark:bg-black -left-2.5 top-0'>
-
-              </div>
-            )
-          }
-          <div className='h-6 w-9 -left-2.5 rounded-b-2xl border-gray-300 dark:border-gray-600 absolute border-l-2 border-b-2'></div>
-          <Comment blogId={blogId} comment={reply} depth={depth + 1} />
-        </div>
-      )
-    });
-  };
-
   const hasLiked = localLikes.includes(userId);
   const hasDisliked = localDislikes.includes(userId);
-  console.log(hasLiked,hasDisliked);
+
   const [handleLike] = useHandleLikeMutation();
+  const [replyToComment] = useAddReplyMutation();
   const [handleDislike] = useHandleDeslikeMutation();
+
   const onUpvote = () => {
     handleLike({
       userId,
@@ -75,6 +58,26 @@ const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: ICom
         setLocalDislikes((prev) => prev.includes(userId) ? prev : [...prev, userId]);
       })
       .catch(console.log);
+  };
+
+  const renderReplies = (replies: IComment[]) => {
+    if (depth >= MAX_DEPTH) return null;
+    return replies.map((reply, index) => {
+      const isLastReply = index === replies.length - 1;
+      return (
+        <div key={reply._id} className="relative">
+          {
+            isLastReply && (
+              <div className='absolute h-full w-0.5 bg-white dark:bg-black -left-2.5 top-0'>
+
+              </div>
+            )
+          }
+          <div className='h-6 w-9 -left-2.5 rounded-b-2xl border-gray-300 dark:border-gray-600 absolute border-l-2 border-b-2'></div>
+          <Comment blogId={blogId} comment={reply} depth={depth + 1} />
+        </div>
+      )
+    });
   };
 
   const handleAddReply = () => {
@@ -176,21 +179,4 @@ const Comment = ({ blogId, comment, depth = 1 }: { blogId: string, comment: ICom
   );
 };
 
-const CommentSection = ({ blogId }: { blogId: string }) => {
-  const { data, error } = useGetCommentsQuery(blogId);
-  const comments = data?.data?.getComments || [];
-  console.log(data, error)
-  return (
-    <div className="mt-6">
-      <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Comments</h3>
-      {comments.length === 0 && <p className="text-sm text-gray-500">No comments yet.</p>}
-      <div className="space-y-3">
-        {comments.map((comment: IComment) => (
-          <Comment blogId={blogId} key={comment._id} comment={comment} />
-        ))}
-      </div>
-    </div>
-  );
-};
 
-export default CommentSection;

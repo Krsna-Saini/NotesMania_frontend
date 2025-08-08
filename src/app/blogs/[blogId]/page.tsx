@@ -9,8 +9,8 @@ import { MarkdownClasses } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Eye, MessageCircle, Share2 } from 'lucide-react';
 import { Iblog } from '@/lib/utils';
-import MarkdownEditor from '@/components/blog/Editor/input-box';
-import CommentSection from '@/components/blog/RenderComment/comment-section';
+import MarkdownEditor from '@/components/comment/Editor/input-box';
+import CommentSection from '@/components/comment/comment-section';
 const BlogById = () => {
   const { blogId }: { blogId: string } = useParams();
   const { data } = useGetBlogsByIdQuery(blogId)
