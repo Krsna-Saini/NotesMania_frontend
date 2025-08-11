@@ -2,6 +2,7 @@
 import React from "react"
 import { Iblog } from "@/lib/utils"
 import { useRouter } from "next/navigation"
+import { ArrowRight } from "lucide-react"
 
 const CardComponent = ({ data, handleShowDetail }: {
     data: Iblog,
@@ -61,8 +62,9 @@ const CardComponent = ({ data, handleShowDetail }: {
                     <div className='relative z-10 w-full flex items-center justify-between '>
                        <button
                             onClick={() => router.push(`blogs/${data._id}`)}
-                            className='hover:-translate-y-1 cursor-pointer bg-white text-black text-sm p-2 py-1 mt-2 rounded-lg'>
+                            className='hover:-translate-y-0.5 transition-all duration-300 hover:scale-105 flex items-center cursor-pointer bg-white text-black text-sm p-2 py-1 mt-2 rounded-lg'>
                             Visit
+                            <ArrowRight size={15}/>
                         </button>
                         <button
                             onClick={() => handleShowDetail(data)}

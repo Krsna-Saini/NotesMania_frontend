@@ -160,14 +160,14 @@ export const Comment = ({ hidden = false, blogId, comment, depth = 1 }: { hidden
       {/* Content */}
       <div className="flex-1">
         <div className="flex items-center space-x-2">
-          <div className="w-6 h-6 rounded-full overflow-hidden bg-gray-200">
+          <div className="w-6 h-6 md:size-8 rounded-full overflow-hidden bg-gray-200">
             {comment.user.profileImageUrl ? (
               <img
                 src={comment.user.profileImageUrl}
                 alt={comment.user.username}
                 width={24}
                 height={24}
-                className="object-cover"
+                className="object-cover md:size-8"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">
