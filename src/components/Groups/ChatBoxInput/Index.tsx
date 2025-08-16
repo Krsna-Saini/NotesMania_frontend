@@ -95,9 +95,11 @@ const ChatInput: React.FC<ChatInputProps> = ({
   // Handle send message (text + attachments)
   const handleSend = async () => {
     if (!text.trim() && files.length === 0 && !audioFile) return;
-
+    // Clear inputs
+    setText("");
+    setFiles([]);
+    setAudioFile(null);
     setSendingMessage(true);
-
     try {
       let attachments = [];
 
@@ -133,10 +135,6 @@ const ChatInput: React.FC<ChatInputProps> = ({
         attachments,
       });
 
-      // Clear inputs
-      setText("");
-      setFiles([]);
-      setAudioFile(null);
     } catch (error) {
       console.error("Send message failed:", error);
     } finally {
@@ -151,9 +149,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
       {/* File Upload Overlay */}
       <div
-        className={`absolute w-full h-full top-0 left-0 flex items-center justify-center ${
-          isOpen && "hidden"
-        }`}
+        className={`absolute w-full h-full top-0 left-0 flex items-center justify-center ${isOpen && "hidden"
+          }`}
       >
         <FileUpload
           files={files}
