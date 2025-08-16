@@ -38,7 +38,7 @@ const GroupDetail = () => {
   const [sendingMessage, setSendingMessage] = useState(false)
 
   // total member typing 
-  const typingMembers = GroupInfo?.members?.filter((member) => (typingUsers.includes(member.member.id) && member.member.id !== userData.id))
+  const typingMembers = GroupInfo?.members?.filter((member) => (typingUsers.includes(member.member._id ||"") && member.member._id !== userData.id))
 
   // Determine screen size for responsive handling
   const isMobile = !useIsMobile()
@@ -131,7 +131,7 @@ const GroupDetail = () => {
               <ChatNavbar
                 refetchLoading={isFetching}
                 refetch={refetch}
-                typingUsers={typingUsers || []}
+                typingUsers={typingMembers?.length || 0}
                 openChat={openChat}
                 openFile={openFile}
                 isMenuOpen={isMenuOpen}

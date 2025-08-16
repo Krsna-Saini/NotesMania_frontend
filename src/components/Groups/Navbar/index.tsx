@@ -78,7 +78,7 @@ const ChatNavbar = ({ refetchLoading, typingUsers, GroupInfo, isMenuOpen, isFile
   isMenuOpen: boolean
   isChatOpen: boolean
   isFileOpen: boolean
-  typingUsers: Array<string>
+  typingUsers: number
   setIsMenuOpen: React.Dispatch<React.SetStateAction<boolean>>
   openChat: () => void;
   openFile: () => void;
@@ -107,7 +107,7 @@ const ChatNavbar = ({ refetchLoading, typingUsers, GroupInfo, isMenuOpen, isFile
               <div className="flex text-pink-400 text-[0.7rem]">
                 <span>{GroupInfo.members.length} members</span>
                 {
-                  typingUsers?.length > 0 && <span> . {typingUsers?.length} typing</span>
+                  typingUsers > 0 && <span> . {typingUsers} typing</span>
                 }
               </div>
             </div>
