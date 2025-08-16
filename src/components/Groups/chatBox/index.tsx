@@ -4,19 +4,18 @@ import { useGetMessagesByIdQuery } from "@/state/Api/group/api";
 import { themeStatetype } from "@/state/Global";
 import MessageSubscription from "@/state/wsApi";
 import { IGroupMember, messageType } from "@/lib/utils";
-import MessageComp from "@/components/Groups/Message/Index";
 import { ArrowDown, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
-// Local message type
+import WrappedMessage from "../FeaturedMessage";
 
-
-const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
+const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
   typingMembers?: IGroupMember[]
   groupId: string;
   setSendingMessage: Dispatch<SetStateAction<boolean>>;
+  selectMessage:(msg:messageType)=>void
 }) => {
   const [messages, setMessages] = useState<messageType[]>([]);
   const [cursor, setCursor] = useState<string | undefined>(undefined);
@@ -71,7 +70,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
     if (isVisible) {
       bottomDivRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages.length, isVisible,typingMembers]);
+  }, [messages.length, isVisible, typingMembers]);
 
   // Observe bottom visibility
   useEffect(() => {
@@ -184,10 +183,11 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
                   className={`flex w-full px-4 ${msg.sender?._id === userId ? "justify-end" : "justify-start ml-3 md:ml-10"}`}
                 >
                   <div className="w-fit">
-                    <MessageComp
-                      message={msg}
-                      userMessage={msg.sender?._id === userId}
-                      message_location={position}
+                    <WrappedMessage
+                      msg={msg}
+                      selectMessage={selectMessage}
+                      position={position}
+                      userId={userId}
                     />
                   </div>
                 </div>
@@ -195,7 +195,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
             })}
           </>
         )}
-         {typingMembers && typingMembers.length > 0 && (
+        {typingMembers && typingMembers.length > 0 && (
           <div className="flex gap-2 mt-2 md:text-base text-sm  ml-3">
             <div className="flex items-center -space-x-2">
               <div className="scale-[0.6] z-40">
@@ -206,12 +206,12 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
                   +{typingMembers.length - 3}
                 </Badge>
               )}
-              
+
             </div>
             <div className="flex items-center gap-1">
-                <span>typing</span>
-                <Image src="/loading.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
-              </div>
+              <span>typing</span>
+              <Image src="/loading.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
+            </div>
           </div>
         )}
         {/* Bottom observer for auto-scroll */}

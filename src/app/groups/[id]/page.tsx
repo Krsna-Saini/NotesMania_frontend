@@ -13,6 +13,7 @@ import FileSidebar from "@/components/Groups/fileSidebar"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useGetGroupByIdQuery } from "@/state/Api/group/api"
 import { Skeleton } from "@/components/ui/skeleton"
+import { messageType } from "@/lib/utils"
 
 const GroupDetail = () => {
   // Extract group ID from the route
@@ -32,13 +33,19 @@ const GroupDetail = () => {
   const [isChatOpen, setIsChatOpen] = useState(true)
   const [isFileOpen, setIsFileOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [selectedMessage, setSelectedMessage] = useState<messageType | null>(null)
 
+  // select a message to reply
+  const selectMessage = (msg: messageType) => {
+    if (!msg.content?.trim()) return;
+    setSelectedMessage(msg);
+  }
   // Typing status tracking
   const [typingUsers, setTypingUsers] = useState<string[]>([])
   const [sendingMessage, setSendingMessage] = useState(false)
 
   // total member typing 
-  const typingMembers = GroupInfo?.members?.filter((member) => (typingUsers.includes(member.member._id ||"") && member.member._id !== userData.id))
+  const typingMembers = GroupInfo?.members?.filter((member) => (typingUsers.includes(member.member._id || "") && member.member._id !== userData.id))
 
   // Determine screen size for responsive handling
   const isMobile = !useIsMobile()
@@ -85,7 +92,7 @@ const GroupDetail = () => {
 
   return (
     <div className="h-full w-screen flex absolute top-0 bg-white dark:bg-neutral-900">
-      
+
       {/* Sidebar with group members */}
       <div className="h-full flex w-fill">
         <Sidebar
@@ -143,7 +150,12 @@ const GroupDetail = () => {
             )}
 
             {/* Messages */}
-            <ChatBox typingMembers={typingMembers} setSendingMessage={setSendingMessage} groupId={String(id)} />
+            <ChatBox
+              typingMembers={typingMembers}
+              setSendingMessage={setSendingMessage}
+              groupId={String(id)}
+              selectMessage={selectMessage}
+            />
 
             {/* Message Input */}
             <div className="w-full flex items-center justify-center mb-2">
@@ -152,6 +164,7 @@ const GroupDetail = () => {
                 setSendingMessage={setSendingMessage}
                 groupId={GroupInfo?._id ?? ""}
                 senderId={userData.id}
+                selectedMessage={selectedMessage}
               />
             </div>
 

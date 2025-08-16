@@ -13,6 +13,7 @@ import {
   MicIcon,
   Paperclip,
   Send,
+  X,
 } from "lucide-react";
 import debounce from "lodash.debounce";
 import useAudioRecorder from "../VoiceInput/Index";
@@ -22,6 +23,8 @@ import {
   useUpdateStopTypingMutation,
   useUpdateTypingMutation,
 } from "@/state/Api/user/api";
+import TextArrowIcon from "@/components/Icons/TextArrow";
+import { messageType } from "@/lib/utils";
 
 // Set backend URL from environment variable
 const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -33,6 +36,7 @@ interface ChatInputProps {
   groupId: string;
   setSendingMessage: Dispatch<SetStateAction<boolean>>;
   sendingMessage: boolean;
+  selectedMessage: messageType | null
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
@@ -40,6 +44,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   groupId,
   setSendingMessage,
   sendingMessage,
+  selectedMessage
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [text, setText] = useState("");
@@ -172,11 +177,43 @@ const ChatInput: React.FC<ChatInputProps> = ({
           <span className="text-sm dark:text-black text-white">Voice Message</span>
         </div>
       )}
+      {
+        selectedMessage?.content && selectedMessage?.content.trim() && (
+          <div className="relative w-full mt-3 p-3 rounded-xl bg-accent dark:bg-neutral-700 dark:text-white flex items-start gap-3">
+            {/* Reply button */}
+            <button className="ml-2 flex items-center justify-center text-primary hover:scale-110 transition">
+              <TextArrowIcon className="h-5 w-5" />
+            </button>
+
+            {/* Left side: user avatar */}
+            <img
+              src={selectedMessage?.sender?.profileImageUrl || "/default-avatar.png"}
+              alt={selectedMessage?.sender?.username || "User"}
+              className="h-8 w-8 rounded-full object-cover"
+            />
+
+            {/* Middle section: user info + message */}
+            <div className="flex flex-col flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold truncate">
+                  {selectedMessage?.sender?.username || "Unknown User"}
+                </span>
+                <button className="p-1 rounded-full hover:bg-muted">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <span className="line-clamp-2 text-sm opacity-80">
+                {selectedMessage.content}
+              </span>
+            </div>
+          </div>
+        )
+      }
 
       {/* Input Area */}
       <div className="flex w-full items-center gap-1 md:gap-3">
         <div className="z-40 bg-accent w-full py-2 dark:bg-accent-foreground flex flex-col justify-center items-center rounded-2xl gap-2 border">
-
           <div className="flex w-full items-center px-2 rounded-full">
             {/* Message or Recording */}
             <div className="w-full flex">
