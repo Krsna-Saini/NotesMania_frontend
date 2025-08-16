@@ -210,7 +210,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers }: {
             </div>
             <div className="flex items-center gap-1">
                 <span>typing</span>
-                <Image src="/loading3.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
+                <Image src="/loading.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
               </div>
           </div>
         )}
