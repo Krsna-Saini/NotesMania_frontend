@@ -35,6 +35,7 @@ interface ChatInputProps {
   senderId: string;
   groupId: string;
   setSendingMessage: Dispatch<SetStateAction<boolean>>;
+  setSelectedMessage: Dispatch<SetStateAction<messageType | null>>;
   sendingMessage: boolean;
   selectedMessage: messageType | null
 }
@@ -44,7 +45,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
   groupId,
   setSendingMessage,
   sendingMessage,
-  selectedMessage
+  selectedMessage,
+  setSelectedMessage
 }) => {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [text, setText] = useState("");
@@ -106,6 +108,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     setFiles([]);
     setAudioFile(null);
     setSendingMessage(true);
+    setSelectedMessage(null);
     try {
       let attachments = [];
       
@@ -203,7 +206,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 <span className="text-sm font-semibold truncate">
                   {selectedMessage?.sender?.username || "Unknown User"}
                 </span>
-                <button className="p-1 rounded-full hover:bg-muted">
+                <button onClick={()=>setSelectedMessage(null)} className="p-1 rounded-full hover:bg-muted">
                   <X className="h-4 w-4" />
                 </button>
               </div>

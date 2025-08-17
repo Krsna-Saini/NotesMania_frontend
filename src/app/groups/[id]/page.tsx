@@ -165,6 +165,7 @@ const GroupDetail = () => {
                 groupId={GroupInfo?._id ?? ""}
                 senderId={userData.id}
                 selectedMessage={selectedMessage}
+                setSelectedMessage={setSelectedMessage}
               />
             </div>
 
