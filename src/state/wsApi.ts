@@ -11,6 +11,17 @@ export const MESSAGE_SUBSCRIPTION = gql`
         fileName
         fileType
       }
+      ReplyOf {
+      _id
+      content
+      type
+      createdAt
+      sender {
+        _id
+        username
+        profileImageUrl
+      }
+    }
       content
       createdAt
       type

@@ -58,7 +58,7 @@ export interface GetGroupDataById {
   };
 }
 
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = "http://localhost:4000"
 
 export const graphqlGroupApi = createApi({
   reducerPath: 'graphqlGroupApi',
@@ -313,6 +313,17 @@ export const graphqlGroupApi = createApi({
                       content
                       createdAt
                       type
+                      ReplyOf {
+                        _id
+                        content
+                        type
+                        createdAt
+                        sender {
+                          _id
+                          username
+                          profileImageUrl
+                        }
+                      }
                       attachments {
                         fileUrl
                         fileName
@@ -356,13 +367,13 @@ export const graphqlGroupApi = createApi({
         result ? [{ type: 'Group', id: groupId }] : [],
     }),
     sendMessage: builder.mutation({
-      query: ({ senderId, groupId, content, type, attachments }) => ({
+      query: ({ senderId, groupId, content, type, attachments,ReplyOf }) => ({
         url: '',
         method: 'POST',
         body: {
           query: `
           mutation {
-            sendMessage(senderId:"${senderId}", groupId:"${groupId}", content:"${content}", type:"${type}", attachments:"${attachments}") {
+            sendMessage(senderId:"${senderId}",ReplyOf: ${ReplyOf ? `"${ReplyOf}"` : null}, groupId:"${groupId}", content:"${content}", type:"${type}", attachments:"${attachments}") {
             _id content type createdAt
             }
           }

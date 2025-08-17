@@ -33,7 +33,6 @@ const WrappedMessage = ({ msg, position, userId, selectMessage }: {
     position: 'top' | 'middle' | 'bottom';
     selectMessage: (msg: messageType) => void
 }) => {
-
     const [showEmojis, setShowEmojis] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     const emojis = ["👍", "❤️", "😂", "🔥", "😮"];
@@ -52,7 +51,7 @@ const WrappedMessage = ({ msg, position, userId, selectMessage }: {
             </ContextMenuItem>
             {
                 msg.sender?._id !== userId && msg.content?.trim() && (
-                    <ContextMenuItem onClick={()=>selectMessage(msg)}>
+                    <ContextMenuItem onClick={() => selectMessage(msg)}>
                         <Reply className="mr-2 h-4 w-4" /> Reply
                     </ContextMenuItem>
                 )

@@ -100,6 +100,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   // Handle send message (text + attachments)
   const handleSend = async () => {
     if (!text.trim() && files.length === 0 && !audioFile) return;
+    console.log("hello")
     // Clear inputs
     setText("");
     setFiles([]);
@@ -107,7 +108,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     setSendingMessage(true);
     try {
       let attachments = [];
-
+      
       // Upload files (if any)
       if (files.length > 0 || audioFile) {
         const formData = new FormData();
@@ -130,15 +131,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
         attachments = data.attachmentsArray;
       }
-
+      
       // Send message
       await sendMessage({
         senderId,
         groupId,
+        ReplyOf:selectedMessage?._id || null,
         type: "text",
         content: escapeForGraphQL(text),
         attachments,
-      });
+      })
+      .unwrap()
+      .then(console.log)
+      .catch(console.log);
 
     } catch (error) {
       console.error("Send message failed:", error);

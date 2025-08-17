@@ -116,6 +116,7 @@ export type messageType = {
     sender?: UserType;
     group: UserType;
     content?: string;
+    ReplyOf?:messageType;
     type: "text" | "critical";
     attachments?: AttachmentType[];
     createdAt: Date;

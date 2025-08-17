@@ -277,3 +277,38 @@ button[data-slot] {
     @apply bg-background text-foreground;
   }
 }
+/* prefer-reduced-motion: don't animate for users who opt out */
+@media (prefers-reduced-motion: reduce) {
+  .flash-highlight,
+  .flicker-highlight {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* subtle background pulse (recommended) */
+@keyframes highlightPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 235, 59, 0.0); background-color: transparent; }
+  20%  { box-shadow: 0 0 8px 3px rgba(255, 235, 59, 0.15); background-color: rgba(255, 235, 59, 0.12); }
+  60%  { box-shadow: 0 0 2px 1px rgba(255, 235, 59, 0.08); background-color: rgba(255, 235, 59, 0.06); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 235, 59, 0.0); background-color: transparent; }
+}
+.flash-highlight {
+  animation: highlightPulse 1400ms ease-in-out forwards;
+  /* keep visual on top while flashing (no layout changes) */
+  will-change: box-shadow, background-color;
+  border-radius: 12px; /* match your bubble rounding so it looks natural */
+}
+
+/* optional: fast on/off flicker (strong) */
+@keyframes flicker {
+  0% { background-color: rgba(99, 102, 241, 0.12); }
+  25% { background-color: rgba(99, 102, 241, 0.24); }
+  50% { background-color: rgba(99, 102, 241, 0.12); }
+  75% { background-color: rgba(99, 102, 241, 0.24); }
+  100% { background-color: rgba(99, 102, 241, 0.12); }
+}
+.flicker-highlight {
+  animation: flicker 700ms steps(2, end) forwards;
+  border-radius: 12px;
+}

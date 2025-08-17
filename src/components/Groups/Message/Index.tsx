@@ -6,10 +6,54 @@ import SolidTriangle from '@/components/Icons/solidtriangle';
 import FilterLinks from '../FilterLinks';
 import { motion } from 'framer-motion';
 import { handleDownload } from '@/lib/utils';
+import TextArrowIcon from '@/components/Icons/TextArrow';
 
 /**
  * Renders a single chat message with attachments, metadata, and sender info.
  */
+function getScrollParent(node: HTMLElement | null) {
+  while (node && node !== document.body) {
+    const style = getComputedStyle(node);
+    if (/(auto|scroll|overlay)/.test(style.overflowY + style.overflowX)) return node;
+    node = node.parentElement;
+  }
+  return document.scrollingElement as HTMLElement || document.documentElement;
+}
+
+// flicker the div 
+const _flashTimeouts = new Map<HTMLElement, number>();
+
+function flashElement(el: HTMLElement, opts?: { type?: 'pulse' | 'flicker', delay?: number, duration?: number }) {
+  const { type = 'pulse', delay = 100, duration = (type === 'pulse' ? 2400 : 1700) } = opts || {};
+
+  // clear previous timeouts for this element
+  const prev = _flashTimeouts.get(el);
+  if (prev) {
+    window.clearTimeout(prev);
+    _flashTimeouts.delete(el);
+    el.classList.remove('flash-highlight', 'flicker-highlight');
+    // force reflow so animation can restart
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    el.offsetWidth;
+  }
+
+  const cls = type === 'pulse' ? 'flash-highlight' : 'flicker-highlight';
+
+  // small delay so the scroll starts/finishes visually before highlight (optional)
+  const id = window.setTimeout(() => {
+    el.classList.add(cls);
+    // remove after duration + small buffer
+    const cleanup = window.setTimeout(() => {
+      el.classList.remove(cls);
+      _flashTimeouts.delete(el);
+      window.clearTimeout(cleanup);
+    }, duration + 120);
+    _flashTimeouts.set(el, cleanup);
+  }, delay);
+
+  _flashTimeouts.set(el, id);
+}
+
 const MessageComp = ({
   message,
   userMessage,
@@ -81,21 +125,71 @@ const MessageComp = ({
 
           {/* Message bubble */}
           <div
-            className={`flex relative my-1 mx-2 flex-col p-1 w-full rounded-xl ${
-              userMessage ? 'bg-gray-200 dark:bg-neutral-800' : 'bg-gray-100 dark:bg-neutral-700'
-            }`}
+            className={`flex relative my-1 mx-2 flex-col w-full rounded-xl ${userMessage ? 'bg-gray-200 dark:bg-neutral-800' : 'bg-gray-100 dark:bg-neutral-700'
+              }`}
           >
             {/* Message pointer triangle */}
             <div
-              className={`absolute ${
-                userMessage
-                  ? 'right-0 rotate-45 translate-x-1/2 text-gray-200 dark:text-neutral-800'
-                  : 'left-0 -translate-x-1/2 -rotate-45 text-gray-100 dark:text-neutral-700'
-              } ${message_location === 'top' ? 'top-0 -translate-y-1/2' : 'hidden'}`}
+              className={`absolute ${userMessage
+                ? 'right-0 rotate-45 translate-x-1/2 text-gray-200 dark:text-neutral-800'
+                : 'left-0 -translate-x-1/2 -rotate-45 text-gray-100 dark:text-neutral-700'
+                } ${message_location === 'top' ? 'top-0 -translate-y-1/2' : 'hidden'}`}
             >
               <SolidTriangle />
             </div>
+            {/* Rendering reply of  */}
+            {
+              message?.ReplyOf && (
+                <div
+                  onClick={() => {
+                    if (message.ReplyOf) {
+                      const replyId = message.ReplyOf?._id;
+                      if (!replyId) return;
+                      const el = document.getElementById(`message-${replyId}`) || document.getElementById(replyId);
+                      if (!el) return;
 
+                      const scrollParent = getScrollParent(el) || document.documentElement;
+                      const savedLeft = scrollParent.scrollLeft;
+
+                      // compute element top relative to scrollParent
+                      const elRect = el.getBoundingClientRect();
+                      const parentRect = scrollParent.getBoundingClientRect();
+                      const offsetWithinParent = elRect.top - parentRect.top + scrollParent.scrollTop;
+                      const targetScrollTop = Math.max(0, offsetWithinParent - (scrollParent.clientHeight / 2) + (elRect.height / 2));
+
+                      // perform vertical-only smooth scroll while preserving horizontal offset
+                      scrollParent.scrollTo({ top: targetScrollTop, left: savedLeft, behavior: 'smooth' });
+                      flashElement(el, { type: 'pulse', delay: 1000 });
+                    }
+
+                  }}
+                  className="relative w-full p-3 rounded-xl bg-accent dark:bg-neutral-700 dark:text-white flex flex-col items-start gap-3"
+                >
+                  <div className='flex gap-2 items-center relative'>
+                    <button className=" flex items-center justify-center text-primary hover:scale-110 transition">
+                      <TextArrowIcon className="h-5 w-5" />
+                    </button>
+                    <img
+                      src={message.ReplyOf?.sender?.profileImageUrl || "/default-avatar.png"}
+                      alt={message.ReplyOf?.sender?.username || "User"}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+
+                    {/* Middle section: user info + message */}
+                    <div className="flex flex-col flex-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold truncate">
+                          {message.ReplyOf?.sender?.username || "Unknown User"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <span className="line-clamp-3 break-words text-sm opacity-80 max-w-60 md:max-w-xl">
+                    {message.ReplyOf.content}
+                  </span>
+                </div>
+              )
+            }
             {/* Text Content */}
             {message.content && (
               <div className='p-2 md:px-4 dark:text-white'>
