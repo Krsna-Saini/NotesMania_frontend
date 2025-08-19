@@ -42,6 +42,7 @@ import {
   useAddAiResponseMutation,
 } from "@/state/Api/ai-assistant/api";
 import { setMessages, themeStatetype } from "@/state/Global";
+import { TypewriterEffectSmooth } from "@/components/ui/typewritter-effect";
 
 // ----------------------------
 // Component: AppSidebar
@@ -87,11 +88,11 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
     router.push(`/chat/${data?.data?.addAiResponse?.id}`);
   };
 
-  if(error){
+  if (error) {
     return (
-        <div>
-            some error has occured
-        </div>
+      <div>
+        some error has occured
+      </div>
     )
   }
   // Render
@@ -169,7 +170,15 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
                                 ) : (
                                   <div onClick={() => HandleClick(item.id)} className="curseur-pointer">
                                     <MessageCircle />
-                                    <span className="max-w-40">{item.name}</span>
+                                    <div className="max-w-40">
+                                      <TypewriterEffectSmooth
+                                      className="text-sm"
+                                      words={item.name.split(" ").map((word) => {
+                                        const obj = { text: word };
+                                        return obj;
+                                      })}
+                                    />
+                                    </div>
                                   </div>
                                 )}
                               </SidebarMenuButton>
@@ -178,7 +187,7 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
                               <div className={`${!open && "hidden"}`}>
                                 {EditingId === item.id ? (
                                   <div className="flex gap-1 items-center justify-center">
-                                    <Button role="Cancel Editting" align="left" onClick={() => setIsEditing("")}> 
+                                    <Button role="Cancel Editting" align="left" onClick={() => setIsEditing("")}>
                                       <div className="flex items-center gap-1 text-xs text-white hover:bg-gray-300 dark:hover:bg-gray-700 px-2 py-1 rounded">
                                         <DropletOff className="size-4 text-black dark:text-white" />
                                       </div>
