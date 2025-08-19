@@ -7,11 +7,13 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { sendMessage } from "@/lib/helper/sendAiMessage";
 import AIHeader from "@/components/AI-Assistant/AiHeader";
 import { useAppendMessageMutation } from "@/state/Api/ai-assistant/api";
+import SearchChat from "@/components/AI-Assistant/search-chat";
 
 const Chat = () => {
   // RTK Query mutation hook to append a new message to the chat state/store
   const [appendMessage] = useAppendMessageMutation();
-
+  
+  const [isOpenSearch, setIsOpenSearch] = useState(false);
   // Sidebar state and toggle function from context
   const { toggleSidebar } = useSidebar();
   const [isOpen, setIsOpen] = useState(false); // Local state for sidebar open/close
@@ -50,9 +52,9 @@ const Chat = () => {
         setIsOpen={setIsOpen}
         toggleSidebar={toggleSidebar}
       />
-
+      <SearchChat isOpen={isOpenSearch} onClose={()=>setIsOpenSearch(false)}/>
       {/* Sidebar (chat history, settings, etc.) */}
-      <AppSidebar setIsOpen={setIsOpen} isOpen={isOpen} />
+      <AppSidebar setIsOpen={setIsOpen} isOpen={isOpen} openSerch={()=>{setIsOpenSearch(true)}} />
 
       {/* Chat input component */}
       <div className="absolute bottom-1/3 w-full flex flex-col-reverse items-center justify-center px-2 md:px-4 gap-1 z-10 bg-transparent transition-all duration-700 dark:text-white">

@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/command";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { Cross, Pencil, MessageCircle, Save, DropletOff } from "lucide-react";
+import { Cross, Pencil, MessageCircle, Save, DropletOff, Search } from "lucide-react";
 import { SideBarMenuitems } from "@/lib/utils";
 import {
   useGetAiHistoryByUserQuery,
@@ -47,9 +47,10 @@ import { TypewriterEffectSmooth } from "@/components/ui/typewritter-effect";
 // ----------------------------
 // Component: AppSidebar
 // ----------------------------
-const AppSidebar = ({ setIsOpen, isOpen }: {
+const AppSidebar = ({ setIsOpen, isOpen, openSerch }: {
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isOpen: boolean;
+  openSerch: () => void;
 }) => {
   // Hooks and state
   const dispatch = useDispatch();
@@ -125,6 +126,16 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
                 <SidebarGroupContent>
                   <SidebarMenu>
                     <CommandGroup heading="Menu Items">
+                      <CommandItem className="p-0 hover:bg-accent cursor-pointer">
+                        <SidebarMenuItem className="flex items-center w-full justify-between">
+                          <SidebarMenuButton asChild>
+                            <div onClick={openSerch} className="curseur-pointer">
+                              <Search />
+                              <span>Search Chat</span>
+                            </div>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      </CommandItem>
                       {SideBarMenuitems.map((item) => (
                         <CommandItem className="p-0 hover:bg-accent cursor-pointer" key={item.title}>
                           <SidebarMenuItem className="flex items-center w-full justify-between">
@@ -172,12 +183,12 @@ const AppSidebar = ({ setIsOpen, isOpen }: {
                                     <MessageCircle />
                                     <div className="max-w-40">
                                       <TypewriterEffectSmooth
-                                      className="text-sm"
-                                      words={item.name.split(" ").map((word) => {
-                                        const obj = { text: word };
-                                        return obj;
-                                      })}
-                                    />
+                                        className="text-sm"
+                                        words={item.name.split(" ").map((word) => {
+                                          const obj = { text: word };
+                                          return obj;
+                                        })}
+                                      />
                                     </div>
                                   </div>
                                 )}

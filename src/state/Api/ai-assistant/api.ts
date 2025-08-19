@@ -16,9 +16,9 @@ interface AiResponseHistory {
   data: {
     getAiChatById: AiResponse
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
 }
@@ -26,19 +26,37 @@ interface AiResponseHistoryForId {
   data: {
     getAiHistoryByUser: AiResponse[]
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
+}
+interface AggResult {
+  _id: string; 
+  name: string;
+  role?: 'user' | 'assistant';
+  timestamp?: string | Date;
+  matchedField?: 'content' | 'selectedText';
+  matchedLine?: string;
 }
 interface AiResponseForCreateNewChat {
   data: {
     addAiResponse: AiResponse
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
+    }
+  ]
+}
+interface AiResponseForSearch {
+  data: {
+    searchChat:[AggResult]
+  },
+  errors?: [
+    {
+      message: string
     }
   ]
 }
@@ -46,13 +64,13 @@ interface AiResponseForDeleteChat {
   data: {
     deleteChat: AiResponse
   }
-  errors?:[
+  errors?: [
     {
-      message:string
+      message: string
     }
   ]
 }
-const Backend_url=process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url = "http://localhost:4000"
 export const graphqlAi_AssitanceApi = createApi({
   reducerPath: 'graphqlAi_AssitanceApi',
   tagTypes: ['Group', 'Attachments'], // Add this line
@@ -86,7 +104,7 @@ export const graphqlAi_AssitanceApi = createApi({
       providesTags: (result, error, { userId }) =>
         result ? [{ type: 'Group', id: `USER_${userId}` }] : [],
     }),
-    
+
 
     // Fetch single chat by chat ID
     getAiChatById: builder.query<AiResponseHistory, { chatId: string }>({
@@ -116,12 +134,12 @@ export const graphqlAi_AssitanceApi = createApi({
         }),
       }),
       providesTags: (result, error, { chatId }) =>
-        result ? [{ type: 'Group', id: chatId }] : [], 
+        result ? [{ type: 'Group', id: chatId }] : [],
     }),
 
     // Create new chat with messages
     addAiResponse: builder.mutation<AiResponseForCreateNewChat, { userId: string; name?: string }>({
-      query: ({ userId, name = 'New chat'}) => ({
+      query: ({ userId, name = 'New chat' }) => ({
         url: '',
         method: 'POST',
         body: JSON.stringify({
@@ -141,10 +159,10 @@ export const graphqlAi_AssitanceApi = createApi({
       }),
       invalidatesTags: (result, error, { userId }) => [{ type: 'Group', id: `USER_${userId}` }],
     }),
-    
+
 
     // Update chat name
-    updateChatName: builder.mutation<AiResponseHistory, { chatId: string; name: string , userId:string }>({
+    updateChatName: builder.mutation<AiResponseHistory, { chatId: string; name: string, userId: string }>({
       query: ({ chatId, name }) => ({
         url: '',
         method: 'POST',
@@ -159,10 +177,10 @@ export const graphqlAi_AssitanceApi = createApi({
           `,
           variables: { chatId, name },
         }),
-        
+
       }),
       invalidatesTags: (result, error, { userId }) => [
-      { type: 'Group', id: `USER_${userId}` },
+        { type: 'Group', id: `USER_${userId}` },
       ],
     }),
 
@@ -190,7 +208,7 @@ export const graphqlAi_AssitanceApi = createApi({
     }),
 
     // Delete chat
-    deleteChat: builder.mutation<AiResponseForDeleteChat, { chatId: string,userId:string }>({
+    deleteChat: builder.mutation<AiResponseForDeleteChat, { chatId: string, userId: string }>({
       query: ({ chatId }) => ({
         url: '',
         method: 'POST',
@@ -203,9 +221,30 @@ export const graphqlAi_AssitanceApi = createApi({
           variables: { chatId },
         }),
       }),
-       invalidatesTags: (result, error, { userId }) => [
-      { type: 'Group', id: `USER_${userId}` },
-    ],
+      invalidatesTags: (result, error, { userId }) => [
+        { type: 'Group', id: `USER_${userId}` },
+      ],
+    }),
+    searchChat: builder.mutation<AiResponseForSearch, { query: string, userId: string }>({
+      query: ({ query, userId }) => ({
+        url: '',
+        method: 'POST',
+        body: JSON.stringify({
+          query: `
+            mutation searchChat($userId: String!,$query:String!) {
+              searchChat(userId: $userId,query:$query){
+              _id
+              name
+              role 
+                timestamp
+                matchedField
+                matchedLine
+              }
+            }
+          `,
+          variables: { query, userId },
+        }),
+      }),
     }),
   }),
 });
@@ -217,5 +256,6 @@ export const {
   useUpdateChatNameMutation,
   useGetAiHistoryByUserQuery,
   useGetAiChatByIdQuery,
-  useLazyGetAiChatByIdQuery
+  useLazyGetAiChatByIdQuery,
+  useSearchChatMutation
 } = graphqlAi_AssitanceApi;

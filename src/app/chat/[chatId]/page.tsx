@@ -16,6 +16,7 @@ import {
   useAppendMessageMutation,
   useLazyGetAiChatByIdQuery,
 } from "@/state/Api/ai-assistant/api";
+import SearchChat from "@/components/AI-Assistant/search-chat";
 
 const Chat = () => {
   // Mutation to append messages to existing chat
@@ -32,6 +33,7 @@ const Chat = () => {
   // Sidebar context and local state
   const { toggleSidebar } = useSidebar();
   const [isOpen, setIsOpen] = useState(false);
+  const [isOpenSearch, setIsOpenSearch] = useState(false);
 
   // Ref to control the input component
   const inputRef = useRef<{
@@ -135,9 +137,9 @@ const Chat = () => {
         setIsOpen={setIsOpen}
         toggleSidebar={toggleSidebar}
       />
-
+      <SearchChat isOpen={isOpenSearch} onClose={()=>setIsOpenSearch(false)}/>
       {/* Sidebar for chat history and navigation */}
-      <AppSidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+      <AppSidebar isOpen={isOpen} setIsOpen={setIsOpen}  openSerch={()=>{setIsOpenSearch(true)}} />
 
       {/* Skeleton loading state when fetching messages */}
       {fetchingMessages && messages.length === 0 && (
