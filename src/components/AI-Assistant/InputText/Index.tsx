@@ -9,7 +9,7 @@ import { useAddAiResponseMutation, useUpdateChatNameMutation } from '@/state/Api
 import { useDispatch } from 'react-redux'
 import { setMessages, setNewChatId, themeStatetype } from '@/state/Global'
 import { generateChatTitle } from '@/lib/helper/generateTitle'
-
+import { setLoading } from '@/state/Global';
 const InputMessage = forwardRef(({ chatStarted, chatId, createNewChat, sendMessage, selectedTextForQuery, setSelectedTextForQuery }: {
   sendMessage: (inputText: string) => void,
   chatStarted: boolean,
@@ -56,7 +56,7 @@ const InputMessage = forwardRef(({ chatStarted, chatId, createNewChat, sendMessa
     if (!inputRef.current?.value.trim()) return;
 
     const inputText = inputRef.current.value;
-
+    dispatch(setLoading(true))
     try {
       // 1. Create blank chat (no name yet)
       const chatData = await addAiResponse({
@@ -90,6 +90,7 @@ const InputMessage = forwardRef(({ chatStarted, chatId, createNewChat, sendMessa
 
     } catch (err) {
       console.error("Failed to create chat or send message", err);
+      dispatch(setLoading(false))
     }
   };
   return (
