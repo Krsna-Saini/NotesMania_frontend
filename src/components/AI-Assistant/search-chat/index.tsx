@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import { themeStatetype } from "@/state/Global";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/navigation";
+
 type ResultItem = {
   _id: string;
   name: string;
@@ -89,7 +90,7 @@ const SearchChat = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} name={"Search Previous Chat"}>
-      <div className="w-[480px] max-w-full h-[520px] bg-neutral-900 text-neutral-200 rounded-xl shadow-xl flex flex-col">
+      <div className="w-[480px] max-w-full h-[520px] bg-neutral-900 text-neutral-200 shadow-xl flex flex-col">
         {/* Search Header */}
         <div className="flex items-center px-4 py-3 border-b border-neutral-700">
           <Search className="w-5 h-5 text-neutral-400" />

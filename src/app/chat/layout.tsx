@@ -38,7 +38,7 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
     const createChatAndSendMessageToAi = useCallback(
         (InputMessage: string, chatId: string) => {
             sendMessage({
-                selectedTextForQuery: "", // No text selection for now
+                selectedTextForQuery: "",
                 inputText: InputMessage,
                 chatId,
                 appendMessage,

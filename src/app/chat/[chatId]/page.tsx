@@ -7,7 +7,7 @@ import AIHeader from "@/components/AI-Assistant/AiHeader";
 import AiMessages from "@/components/AI-Assistant/AiMessages";
 import { useParams } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
-import { setMessages } from "@/state/Global";
+import { setMessages, setNewChatId } from "@/state/Global";
 import { RootState } from "@/state/store";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -44,7 +44,11 @@ const Chat = () => {
     // Scroll input into view smoothly
     document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
 
-    if (!chatId || chatId === newChatId) return;
+    // refetching if chat exit or old chat 
+    if (!chatId || chatId === newChatId) {
+      dispatch(setNewChatId(""));
+      return;
+    }
 
     const fetchData = async () => {
       setFetchingMessages(true);
@@ -59,7 +63,7 @@ const Chat = () => {
   }, [chatId, triggerGetChatById, newChatId, dispatch]);
 
   // Memoized selected text state for follow-up queries
-  const { setSelectedTextForQuery }  = useContext(ChatContext);
+  const { setSelectedTextForQuery } = useContext(ChatContext);
 
   // Copy message content to clipboard with feedback
   const handleCopy = useCallback((content: string, index: number) => {
@@ -70,7 +74,7 @@ const Chat = () => {
   }, []);
 
   // Send a new user message to AI
-  
+
 
   // Send an edited message along with selected context
   const sendEditedMessageToAi = useCallback(
@@ -105,9 +109,6 @@ const Chat = () => {
         setIsOpen={setIsOpen}
         toggleSidebar={toggleSidebar}
       />
-      {/* Sidebar for chat history and navigation */}
-      {/* <AppSidebar isOpen={isOpen} setIsOpen={setIsOpen}  openSerch={()=>{setIsOpenSearch(true)}} /> */}
-
       {/* Skeleton loading state when fetching messages */}
       {fetchingMessages && messages.length === 0 && (
         <div className="absolute top-40 w-screen h-4/5 flex gap-10 flex-col md:px-30">
