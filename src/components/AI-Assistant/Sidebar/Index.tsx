@@ -42,7 +42,7 @@ import {
   useAddAiResponseMutation,
 } from "@/state/Api/ai-assistant/api";
 import { setMessages, themeStatetype } from "@/state/Global";
-import { TypewriterEffectSmooth } from "@/components/ui/typewritter-effect";
+import { TypewriterEffect } from "@/components/ui/typewritter-effect";
 
 // ----------------------------
 // Component: AppSidebar
@@ -182,7 +182,7 @@ const AppSidebar = ({ setIsOpen, isOpen, openSerch }: {
                                   <div onClick={() => HandleClick(item.id)} className="curseur-pointer">
                                     <MessageCircle />
                                     <div className="max-w-40">
-                                      <TypewriterEffectSmooth
+                                      <TypewriterEffect
                                         className="text-sm"
                                         words={item.name.split(" ").map((word) => {
                                           const obj = { text: word };
