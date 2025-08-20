@@ -1,7 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
-import { motion } from "framer-motion"; // ✅ correct, named import
+import { motion } from "framer-motion"; 
 import CountUp from "react-countup";
 
 export function TestimonialsSection() {
