@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
-import InputMessage from "@/components/AI-Assistant/InputText/Index";
-import AppSidebar from "@/components/AI-Assistant/Sidebar/Index";
+import React, { useState, useCallback, useEffect, useContext } from "react";
 import { useSidebar } from "@/components/ui/sidebar";
 import { sendMessage } from "@/lib/helper/sendAiMessage";
 import AIHeader from "@/components/AI-Assistant/AiHeader";
@@ -17,7 +15,7 @@ import {
   useLazyGetAiChatByIdQuery,
 } from "@/state/Api/ai-assistant/api";
 import SearchChat from "@/components/AI-Assistant/search-chat";
-
+import { ChatContext } from "../layout";
 const Chat = () => {
   // Mutation to append messages to existing chat
   const [appendMessage] = useAppendMessageMutation();
@@ -35,27 +33,15 @@ const Chat = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isOpenSearch, setIsOpenSearch] = useState(false);
 
-  // Ref to control the input component
-  const inputRef = useRef<{
-    setValue: (val: string) => void;
-    getValue: () => string;
-    clear: () => void;
-  }>(null);
-
   // UI and control states
   const [loading] = useState<boolean>(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [animateInputToBottom, setAnimateInputToBottom] = useState(false);
   const [triggerGetChatById] = useLazyGetAiChatByIdQuery();
   const [fetchingMessages, setFetchingMessages] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
 
   // Effect: Fetch chat messages when chatId changes
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      setAnimateInputToBottom(true);
-    }, 100);
-
     // Scroll input into view smoothly
     document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
 
@@ -71,15 +57,10 @@ const Chat = () => {
     };
 
     fetchData();
-
-    return () => clearTimeout(timeout);
   }, [chatId, triggerGetChatById, newChatId, dispatch]);
 
   // Memoized selected text state for follow-up queries
-  const [selectedTextForQuery, _setSelectedTextForQuery] = useState("");
-  const setSelectedTextForQuery = useCallback((text: string) => {
-    _setSelectedTextForQuery(text);
-  }, []);
+  const { setSelectedTextForQuery }  = useContext(ChatContext);
 
   // Copy message content to clipboard with feedback
   const handleCopy = useCallback((content: string, index: number) => {
@@ -90,19 +71,7 @@ const Chat = () => {
   }, []);
 
   // Send a new user message to AI
-  const sendMessageToAi = useCallback(
-    (InputMessage: string) => {
-      if (chatId.trim() === "") return;
-
-      sendMessage({
-        selectedTextForQuery,
-        inputText: InputMessage,
-        chatId,
-        appendMessage,
-      });
-    },
-    [selectedTextForQuery, chatId, appendMessage]
-  );
+  
 
   // Send an edited message along with selected context
   const sendEditedMessageToAi = useCallback(
@@ -139,7 +108,7 @@ const Chat = () => {
       />
       <SearchChat isOpen={isOpenSearch} onClose={()=>setIsOpenSearch(false)}/>
       {/* Sidebar for chat history and navigation */}
-      <AppSidebar isOpen={isOpen} setIsOpen={setIsOpen}  openSerch={()=>{setIsOpenSearch(true)}} />
+      {/* <AppSidebar isOpen={isOpen} setIsOpen={setIsOpen}  openSerch={()=>{setIsOpenSearch(true)}} /> */}
 
       {/* Skeleton loading state when fetching messages */}
       {fetchingMessages && messages.length === 0 && (
@@ -159,21 +128,6 @@ const Chat = () => {
         chatId={chatId}
         messages={messages}
       />
-
-      {/* Input message component pinned at bottom */}
-      <div
-        className={`${
-          animateInputToBottom ? "-bottom-14" : "bottom-1/3"
-        } transition-all duration-700 md:px-4 bg-transparent px-2 flex flex-col-reverse gap-1 items-center justify-center absolute w-full dark:text-white z-10`}
-      >
-        <InputMessage
-          chatStarted={chatId !== ""}
-          selectedTextForQuery={selectedTextForQuery}
-          setSelectedTextForQuery={setSelectedTextForQuery}
-          ref={inputRef}
-          sendMessage={sendMessageToAi}
-        />
-      </div>
     </div>
   );
 };

@@ -4,16 +4,28 @@ import React, { useRef, forwardRef, useImperativeHandle } from 'react'
 import Image from 'next/image'
 import TextArrowIcon from '../../Icons/TextArrow';
 import { useSelector } from 'react-redux';
-import { themeStatetype } from '@/state/Global';
+import { useRouter } from 'next/navigation'
+import { useAddAiResponseMutation, useUpdateChatNameMutation } from '@/state/Api/ai-assistant/api'
+import { useDispatch } from 'react-redux'
+import { setMessages, setNewChatId, themeStatetype } from '@/state/Global'
+import { generateChatTitle } from '@/lib/helper/generateTitle'
 
-const InputMessage = forwardRef(({chatStarted, sendMessage, selectedTextForQuery, setSelectedTextForQuery }: {
+const InputMessage = forwardRef(({ chatStarted, chatId, createNewChat, sendMessage, selectedTextForQuery, setSelectedTextForQuery }: {
   sendMessage: (inputText: string) => void,
   chatStarted: boolean,
   setSelectedTextForQuery: (content: string) => void
   selectedTextForQuery: string
+  createNewChat: (inputText: string, chatId: string) => void,
+  chatId?: string;
 }, ref) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const loading = useSelector((state :{global:themeStatetype})=>state.global.loading)
+  const loading = useSelector((state: { global: themeStatetype }) => state.global.loading)
+  const userData = useSelector((state: { global: themeStatetype }) => state.global.user);
+  const dispatch = useDispatch()
+  const [addAiResponse] = useAddAiResponseMutation()
+  const userId = userData.id
+  const router = useRouter()
+  const [updateChatName] = useUpdateChatNameMutation();
   // Allow parent to access inputRef methods
   useImperativeHandle(ref, () => ({
     setValue: (value: string) => {
@@ -40,7 +52,46 @@ const InputMessage = forwardRef(({chatStarted, sendMessage, selectedTextForQuery
       inputRef.current.style.height = 'auto';
     }
   };
+  const handleCreateChatAndSendMessage = async () => {
+    if (!inputRef.current?.value.trim()) return;
 
+    const inputText = inputRef.current.value;
+
+    try {
+      // 1. Create blank chat (no name yet)
+      const chatData = await addAiResponse({
+        userId: userId || "",
+        name: "New Chat",
+      }).unwrap();
+
+      const newChatId = chatData?.data?.addAiResponse?.id;
+      if (!newChatId) throw new Error("Chat ID not received");
+
+      dispatch(setMessages([])); // Clear previous
+      dispatch(setNewChatId(newChatId));
+      router.push(`/chat/${newChatId}`); // Route immediately
+
+      // 2. Start conversation right away
+      createNewChat(inputText, newChatId);
+
+      // 3. Generate & update chat title in background
+      generateChatTitle({ inputText })
+        .then(async (title) => {
+          if (!title || !userId) return;
+          await updateChatName({ chatId: newChatId, name: title, userId: userId })
+        })
+        .catch(console.error);
+
+      // 4. Clear input
+      if (inputRef.current) {
+        inputRef.current.value = '';
+        inputRef.current.style.height = 'auto';
+      }
+
+    } catch (err) {
+      console.error("Failed to create chat or send message", err);
+    }
+  };
   return (
     <div className='w-full mb-2 px-4 absolute bottom-2'>
       {/* Scroll Down */}
@@ -70,9 +121,10 @@ const InputMessage = forwardRef(({chatStarted, sendMessage, selectedTextForQuery
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault(); // 🔥 Prevents the newline
-                handleSendMessage();
+                if (chatId) handleSendMessage()
+                else handleCreateChatAndSendMessage()
               }
-            }}            
+            }}
             onInput={() => {
               if (inputRef.current) {
                 inputRef.current.style.height = 'auto';
@@ -85,8 +137,12 @@ const InputMessage = forwardRef(({chatStarted, sendMessage, selectedTextForQuery
           {/* Submit Button */}
           <button
             className=" absolute cursor-pointer bottom-1 right-3"
-            onClick={handleSendMessage}
-            disabled={loading || inputRef.current?.value.trim()=== ""}
+            onClick={() => {
+              console.log(chatId)
+              if (chatId) handleSendMessage()
+              else handleCreateChatAndSendMessage()
+            }}
+            disabled={loading || inputRef.current?.value.trim() === ""}
           >
             <div className="md:h-14 h-10 w-12 md:w-16 rounded-full flex overflow-hidden items-center justify-center">
               {
