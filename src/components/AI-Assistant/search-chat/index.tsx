@@ -128,6 +128,7 @@ const SearchChat = ({
           <div
             className="flex items-center gap-2 px-3 py-2 hover:bg-neutral-800 rounded-lg cursor-pointer"
             onClick={() => {
+              router.push("/chat")
               onClose?.();
             }}
           >
@@ -163,7 +164,7 @@ const SearchChat = ({
               <button
                 key={idx}
                 onClick={() => handleResultClick(item)}
-                className="w-full text-left flex flex-col px-3 py-2 rounded-lg hover:bg-neutral-800"
+                className="w-full cursor-pointer text-left flex flex-col px-3 py-2 rounded-lg hover:bg-neutral-800"
               >
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-medium truncate">{item.name}</div>
