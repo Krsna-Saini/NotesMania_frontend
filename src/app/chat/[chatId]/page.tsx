@@ -7,7 +7,7 @@ import AIHeader from "@/components/AI-Assistant/AiHeader";
 import AiMessages from "@/components/AI-Assistant/AiMessages";
 import { useParams } from "next/navigation";
 import { useSelector, useDispatch } from "react-redux";
-import { setMessages, setNewChatId } from "@/state/Global";
+import { setMessages } from "@/state/Global";
 import { RootState } from "@/state/store";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -46,7 +46,6 @@ const Chat = () => {
 
     // refetching if chat exit or old chat 
     if (!chatId || chatId === newChatId) {
-      dispatch(setNewChatId(""));
       return;
     }
 
