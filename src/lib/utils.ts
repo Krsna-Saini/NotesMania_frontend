@@ -290,10 +290,10 @@ export const MarkdownClasses = `
   [&_td]:border-b
   [&_td]:px-3
   [&_td]:py-2
-  /* zebra striping for tbody rows */
   [&_tbody_tr:nth-child(odd)]:bg-white
   [&_tbody_tr:nth-child(even)]:bg-gray-50
   dark:[&_tbody_tr:nth-child(even)]:bg-slate-800
+  dark:[&_tbody_tr:nth-child(odd)]:bg-slate-700
 
   [&_hr]:border-t
   [&_hr]:my-6
@@ -311,17 +311,9 @@ export const MarkdownClasses = `
 
   [&_pre]:rounded-lg
   [&_pre]:overflow-auto
-  [&_pre]:p-4
-  [&_pre]:my-4
-  [&_pre]:bg-gray-900
-  dark:[&_pre]:bg-slate-900
   [&_pre_code]:text-sm
   [&_pre_code]:font-mono
   [&_pre_code]:leading-relaxed
-  /* add subtle border & shadow to code blocks */
-  [&_pre]:border
-  [&_pre]:border-gray-800
-  dark:[&_pre]:border-slate-800
   [&_pre]:shadow-sm
 
   /* Small helpers */
