@@ -47,16 +47,21 @@ export const sendMessage = async ({
   // saving user message
   dispatch(addMessage(userMessage));
   dispatch(setLoading(true));
-  document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
   // build prompt
   const prompt = selectedTextForQuery.trim()
     ? `I am going to give you a statement or paragraph, and based on that, I'm going to ask a query. The paragraph is *${selectedTextForQuery}* and the query is *${inputText}*`
     : inputText;
   const InstructedText = AiInstructor + prompt;
   // saving user message
-  await appendMessage({ chatId, message: userMessage });
+  appendMessage({ chatId, message: userMessage });
   try {
-    // —— REPLACED API CALL & STREAMING LOGIC STARTS HERE ——
+
+    const assistantMessage: Message = { role: "assistant", content: "", pending: true };
+    dispatch(addMessage(assistantMessage));
+
+    await new Promise((r) => setTimeout(r, 200));
+    document.getElementById("targetDiv")?.scrollIntoView({ behavior: "smooth" });
+
     const res = await fetch(`https://notes-mania-frontend.vercel.app/api/grok`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -67,9 +72,6 @@ export const sendMessage = async ({
 
     const reader = res.body.getReader();
     const decoder = new TextDecoder("utf-8");
-
-    const assistantMessage: Message = { role: "assistant", content: "", pending: true };
-    dispatch(addMessage(assistantMessage));
 
     let accumulatedContent = "";
     let isFirstChunk = true;
@@ -123,9 +125,9 @@ export const sendMessage = async ({
     console.error("Error sending message:", error);
     dispatch(setNewChatId(""));
     dispatch(
-      addMessage({
+      updateLastMessage({
         role: "assistant",
-        content: "An error occurred while getting response.",
+        content: "An error occurred while getting response",
         pending: false,
         error: true,
       })
@@ -134,7 +136,7 @@ export const sendMessage = async ({
       chatId,
       message: {
         role: "assistant",
-        content: "An error occurred while getting response.",
+        content: "An error occurred while getting response",
         error: true,
       },
     });

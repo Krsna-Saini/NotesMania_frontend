@@ -73,7 +73,7 @@ const AiMessages = ({
         {/* Scroll-to-bottom target */}
         <div
           id="targetDiv"
-          className={`${loading ? "h-[50vh]" : "h-[40vh]"}`}
+          className={` transition-all duration-300 h-30`}
         ></div>
       </div>
     </div>
@@ -130,7 +130,7 @@ const RenderMessages = ({
     <div className="flex flex-col relative">
       <div
         className={`flex flex-col gap-2 relative w-full ${
-          msg.role === "user" ? "items-end" : "items-start"
+          msg.role === "user" ? "items-end" : "items-start min-h-90"
         }`}
       >
         {/* User Messages */}
