@@ -11,11 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip";
 import WrappedMessage from "../FeaturedMessage";
 
-const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
+const ChatBox = ({ groupId, setSendingMessage, typingMembers, selectMessage }: {
   typingMembers?: IGroupMember[]
   groupId: string;
   setSendingMessage: Dispatch<SetStateAction<boolean>>;
-  selectMessage:(msg:messageType)=>void
+  selectMessage: (msg: messageType) => void
 }) => {
   const [messages, setMessages] = useState<messageType[]>([]);
   const [cursor, setCursor] = useState<string | undefined>(undefined);
@@ -26,9 +26,12 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
   const [isVisible, setIsVisible] = useState(false);
   const [newMessage, setNewMessage] = useState(0);
   const [isOnTop, setIsOnTop] = useState(false);
-  const [hasFetched, setHasFetched] = useState(false);
   const userData = useSelector((state: { global: themeStatetype }) => state.global.user);
   const userId = userData?.id;
+
+  const oldScrollHeightRef = useRef<number>(0);
+  const oldScrollTopRef = useRef<number>(0);
+  const loadingMoreRef = useRef<boolean>(false);
 
   const {
     data: chatData,
@@ -36,7 +39,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
     isLoading,
   } = useGetMessagesByIdQuery(
     { groupId, cursor, limit: 20 },
-    { skip: !groupId || !hasMore || !isOnTop || hasFetched },
+    { skip: !groupId || !hasMore || !isOnTop },
   );
 
   const sampleTypingMembers = typingMembers?.slice(0, 2).map((m) => ({
@@ -45,8 +48,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
     designation: "",
     image: m.member.profileImageUrl || "/meeting4.jpg",
   })) || [];
-
-  // Initial load or pagination
+  
   useEffect(() => {
     if (chatData?.data?.listMessages?.messages?.length) {
       const newMessages = chatData.data.listMessages.messages;
@@ -57,7 +59,6 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
         else {
           setCursor(newMessages[0]._id)
         }
-        setHasFetched(true);
       }
       setMessages((prev) =>
         cursor ? [...newMessages, ...prev] : [...newMessages]
@@ -65,18 +66,29 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
       setHasMore(chatData.data.listMessages.hasMore);
     }
   }, [chatData?.data]);
-  // Scroll to bottom when message is sent (if at bottom)
+
+  useLayoutEffect(() => {
+    if (loadingMoreRef.current) {
+      const newHeight = containerRef.current?.scrollHeight || 0;
+      const delta = newHeight - oldScrollHeightRef.current;
+      const prevScroll = oldScrollTopRef.current || 0;
+      if (containerRef.current) {
+        containerRef.current.scrollTop = prevScroll + delta;
+      }
+      loadingMoreRef.current = false;
+    }
+  }, [messages.length]);
+
   useLayoutEffect(() => {
     if (isVisible) {
       bottomDivRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages.length, isVisible, typingMembers]);
 
-  // Observe bottom visibility
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       setIsVisible(entry.isIntersecting);
-    }, { threshold: 0.3 });
+    }, { threshold: 1 });
 
     const node = bottomDivRef.current;
     if (node) observer.observe(node);
@@ -85,28 +97,28 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
     };
   }, []);
 
-  // Reset unseen message count
   useEffect(() => {
     if (isVisible) setNewMessage(0);
   }, [isVisible]);
 
-  // Handle new message from subscription
   const handleNewMessage = (msg: messageType) => {
-    setHasFetched(true)
     setMessages((prev) => [...prev, msg]);
     if (!isVisible) setNewMessage((prev) => prev + 1);
     setSendingMessage(false);
   };
 
-  // Trigger loading more messages when top is visible
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
 
       if (entry.isIntersecting && hasMore) {
+        if (containerRef.current) {
+          oldScrollHeightRef.current = containerRef.current.scrollHeight;
+          oldScrollTopRef.current = containerRef.current.scrollTop;
+          loadingMoreRef.current = true;
+        }
         setIsOnTop(true);
       }
       else {
-        setHasFetched(false);
         setIsOnTop(false);
       }
     }, { threshold: 1 });
@@ -117,22 +129,17 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
       if (node) observer.unobserve(node);
     };
   }, [cursor, hasMore]);
-
   return (
-    <div className="flex flex-col overflow-y-scroll max-h-full h-full">
+    <div className="flex flex-col overflow-y-scroll max-h-full h-full" ref={containerRef}>
       <MessageSubscription groupId={groupId} onNewMessage={handleNewMessage} />
-
-      <div ref={containerRef} className="relative flex flex-col min-h-[75%] overflow-x-hidden">
-
-        {/* Top observer for scroll-up pagination */}
-        <div ref={topDivRef} className={`transition-all ease-in flex items-center justify-center w-full duration-200 absolute backdrop-blur-lg overflow-hidden ${(isFetching && !isLoading) ? "h-10" : "h-0"}`}>
-          {
-            true && (
-              <div className=" sticky top-0 mx-auto flex gap-2 items-center "><Loader2 className="animate-spin" />loading</div>
-            )
-          }
-        </div>
-
+      {
+          isFetching && (
+            <div className="absolute top-18 left-1/2 -translate-x-1/2 z-10 flex gap-2 items-center">
+              <span className="text-[1.1rem]">Loading</span><Loader2 className="animate-spin text-accent-foreground" />
+            </div>
+          )
+        }
+      <div className="relative flex flex-col-reverse min-h-[75%] overflow-x-hidden">
         {isLoading && messages.length === 0 ? (
           <div className="flex flex-col gap-4 md:px-4 py-6">
             {[...Array(3)].map((_, i) => (
@@ -152,10 +159,11 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
           </div>
         ) : (
           <>
-            {messages.map((msgWrapper, index) => {
-              const msg = msgWrapper;
-              const previous = messages[index - 1];
-              const next = messages[index + 1];
+            {messages.slice().reverse().map((msgWrapper, revIndex) => {
+              const origIndex = messages.length - 1 - revIndex;
+              const msg = messages[origIndex];
+              const previous = messages[origIndex - 1];
+              const next = messages[origIndex + 1];
               let position: "top" | "middle" | "bottom" = "top";
 
               if (previous?.sender?._id === msg.sender?._id && next?.sender?._id === msg.sender?._id) {
@@ -196,6 +204,12 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
             })}
           </>
         )}
+        <div ref={topDivRef} className={`  ${(hasMore && isFetching)?"hidden":"flex"} mx-auto gap-2 min-h-10 items-center`}>
+          {!hasMore && (
+            <span className="text-sm text-muted-foreground">No more messages</span>
+          )}
+        </div>
+
         {typingMembers && typingMembers.length > 0 && (
           <div className="flex gap-2 mt-2 md:text-base text-sm  ml-3">
             <div className="flex items-center -space-x-2">
@@ -215,11 +229,10 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
             </div>
           </div>
         )}
-        {/* Bottom observer for auto-scroll */}
-        <div className="min-h-5 w-full" ref={bottomDivRef}></div>
       </div>
 
-      {/* Floating new message alert */}
+      <div className="min-h-5 w-full" ref={bottomDivRef}></div>
+
       {newMessage > 0 && (
         <div className="absolute bottom-24 md:bottom-28 right-6 flex items-center gap-2 bg-accent rounded-full p-2 px-4">
           <span className="absolute right-0.5 -top-2">
@@ -232,7 +245,6 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers ,selectMessage}: {
         </div>
       )}
 
-      {/* Scroll-to-bottom button */}
       {!isVisible && (
         <div className="absolute bottom-24 md:bottom-28 right-1/2">
           <button
