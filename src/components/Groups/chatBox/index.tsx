@@ -106,7 +106,6 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers, selectMessage }: {
     if (!isVisible) setNewMessage((prev) => prev + 1);
     setSendingMessage(false);
   };
-
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
 
@@ -140,6 +139,25 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers, selectMessage }: {
           )
         }
       <div className="relative flex flex-col-reverse min-h-[75%] overflow-x-hidden">
+        {typingMembers && typingMembers.length > 0 && (
+          <div className="flex gap-2 mt-2 md:text-base text-sm  ml-3">
+            <div className="flex items-center -space-x-2">
+              <div className="scale-[0.6] z-40">
+                <AnimatedTooltip items={sampleTypingMembers} />
+              </div>
+              {typingMembers.length > 3 && (
+                <Badge className="rounded-full p-0.5 z-40 size-8 bg-accent text-accent-foreground font-semibold">
+                  +{typingMembers.length - 3}
+                </Badge>
+              )}
+
+            </div>
+            <div className="flex items-center gap-1">
+              <span>typing</span>
+              <Image src="/loading.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
+            </div>
+          </div>
+        )}
         {isLoading && messages.length === 0 ? (
           <div className="flex flex-col gap-4 md:px-4 py-6">
             {[...Array(3)].map((_, i) => (
@@ -210,25 +228,7 @@ const ChatBox = ({ groupId, setSendingMessage, typingMembers, selectMessage }: {
           )}
         </div>
 
-        {typingMembers && typingMembers.length > 0 && (
-          <div className="flex gap-2 mt-2 md:text-base text-sm  ml-3">
-            <div className="flex items-center -space-x-2">
-              <div className="scale-[0.6] z-40">
-                <AnimatedTooltip items={sampleTypingMembers} />
-              </div>
-              {typingMembers.length > 3 && (
-                <Badge className="rounded-full p-0.5 z-40 size-8 bg-accent text-accent-foreground font-semibold">
-                  +{typingMembers.length - 3}
-                </Badge>
-              )}
-
-            </div>
-            <div className="flex items-center gap-1">
-              <span>typing</span>
-              <Image src="/loading.gif" height={200} width={200} className="size-14 -translate-x-4" alt="loading" />
-            </div>
-          </div>
-        )}
+        
       </div>
 
       <div className="min-h-5 w-full" ref={bottomDivRef}></div>

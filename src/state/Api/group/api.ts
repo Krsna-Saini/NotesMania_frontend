@@ -58,7 +58,7 @@ export interface GetGroupDataById {
   };
 }
 
-const Backend_url = process.env.NEXT_PUBLIC_BACKEND_URL
+const Backend_url =process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export const graphqlGroupApi = createApi({
   reducerPath: 'graphqlGroupApi',
